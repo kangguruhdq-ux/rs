@@ -102,14 +102,22 @@
                                 <td class="px-6 py-4 text-xs whitespace-nowrap">
                                     {{ $u->created_at->format('d/m/Y H:i') }}
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right text-xs">
                                     @if(Auth::id() !== $u->id)
-                                        <form method="POST" action="{{ route('admin.users.toggle-suspension', $u) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin mengubah status penangguhan akun ini?')">
-                                            @csrf
-                                            <button type="submit" class="px-3 py-1 rounded-lg border {{ $u->is_suspended ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-red-300 bg-red-50 text-red-700 hover:bg-red-100' }} font-bold transition-colors">
-                                                {{ $u->is_suspended ? 'Buka Tangguhkan' : 'Tangguhkan (Suspend)' }}
-                                            </button>
-                                        </form>
+                                        <div class="flex items-center justify-end gap-2">
+                                            <form method="POST" action="{{ route('admin.users.toggle-suspension', $u) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin mengubah status penangguhan akun ini?')">
+                                                @csrf
+                                                <button type="submit" class="px-2.5 py-1 rounded-lg border {{ $u->is_suspended ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100' }} font-bold text-xs transition-colors">
+                                                    {{ $u->is_suspended ? 'Buka Suspend' : 'Suspend' }}
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="inline-block" onsubmit="return confirm('Hapus akun {{ $u->username }} secara permanen?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition-colors">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
                                     @else
                                         <span class="text-xs text-slate-400 italic">Akun Anda</span>
                                     @endif

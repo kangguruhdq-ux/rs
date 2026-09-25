@@ -87,6 +87,13 @@
                                                             <option value="RESERVED" {{ $b->status === 'RESERVED' ? 'selected' : '' }}>Reserved</option>
                                                         </select>
                                                     </form>
+                                                    <form method="POST" action="{{ route('admin.inpatient.beds.destroy', $b) }}" onsubmit="return confirm('Hapus tempat tidur Bed {{ $b->bed_number }}?')" class="mt-1">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="text-[10px] text-red-500 hover:text-red-700 font-semibold" title="Hapus Bed">
+                                                            Hapus Bed
+                                                        </button>
+                                                    </form>
                                                 @else
                                                     <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-red-600 text-white">
                                                         TERISI

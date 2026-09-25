@@ -111,6 +111,16 @@
                         Batalkan Janji Temu
                     </button>
                 @endif
+
+                @if(in_array($appointment->status, [\App\Models\Appointment::STATUS_CANCELLED, \App\Models\Appointment::STATUS_COMPLETED, \App\Models\Appointment::STATUS_NO_SHOW, \App\Models\Appointment::STATUS_REJECTED]))
+                    <form method="POST" action="{{ route('patient.appointments.destroy', $appointment) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus janji temu ini dari riwayat akun Anda?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="px-4 py-2 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs transition-colors">
+                            Hapus dari Riwayat
+                        </button>
+                    </form>
+                @endif
             </div>
         </div>
     </div>

@@ -92,4 +92,87 @@ class PharmacyController extends Controller
             return back()->withErrors(['stock' => $e->getMessage()]);
         }
     }
+
+    public function storeMedicine(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'sku' => ['required', 'string', 'max:50', 'unique:medicines,sku'],
+            'category' => ['required', 'string', 'max:100'],
+            'unit' => ['required', 'string', 'max:30'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'minimum_stock' => ['required', 'integer', 'min:0'],
+            'batch_number' => ['nullable', 'string', 'max:50'],
+            'expiry_date' => ['nullable', 'date'],
+            'description' => ['nullable', 'string'],
+        ]);
+
+        $validated['is_active'] = true;
+        $medicine = Medicine::create($validated);
+
+        if ($validated['stock'] > 0) {
+            MedicineStockMovement::create([
+                'medicine_id' => $medicine->id,
+                'movement_type' => 'RECEIVE',
+                'quantity' => $validated['stock'],
+                'stock_before' => 0,
+                'stock_after' => $validated['stock'],
+                'notes' => 'Stok awal pendaftaran obat baru',
+                'created_by' => Auth::id(),
+            ]);
+        }
+
+        return back()->with('success', "Obat {$medicine->name} berhasil ditambahkan ke inventaris.");
+    }
+
+    public function updateMedicine(Request $request, Medicine $medicine): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'sku' => ['required', 'string', 'max:50', \Illuminate\Validation\Rule::unique('medicines', 'sku')->ignore($medicine->id)],
+            'category' => ['required', 'string', 'max:100'],
+            'unit' => ['required', 'string', 'max:30'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'minimum_stock' => ['required', 'integer', 'min:0'],
+            'batch_number' => ['nullable', 'string', 'max:50'],
+            'expiry_date' => ['nullable', 'date'],
+            'description' => ['nullable', 'string'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $validated['is_active'] = $request->boolean('is_active', true);
+        $medicine->update($validated);
+
+        return back()->with('success', "Informasi obat {$medicine->name} berhasil diperbarui.");
+    }
+
+    public function destroyMedicine(Medicine $medicine): RedirectResponse
+    {
+        $name = $medicine->name;
+
+        if ($medicine->prescriptionItems()->exists()) {
+            $medicine->update(['is_active' => false]);
+            return back()->with('success', "Obat {$name} memiliki riwayat resep, status berhasil dinonaktifkan (arsip aman).");
+        }
+
+        $medicine->stockMovements()->delete();
+        $medicine->delete();
+
+        return back()->with('success', "Obat {$name} berhasil dihapus dari inventaris.");
+    }
+
+    public function destroy(Prescription $prescription): RedirectResponse
+    {
+        $number = $prescription->prescription_number;
+
+        if ($prescription->status === Prescription::STATUS_DISPENSED) {
+            return back()->withErrors(['delete' => 'Resep yang telah diserahkan (DISPENSED) tidak dapat dihapus untuk menjaga integritas ledger stok.']);
+        }
+
+        $prescription->items()->delete();
+        $prescription->delete();
+
+        return redirect()->route('staff.pharmacy.index')->with('success', "Riwayat resep {$number} berhasil dihapus.");
+    }
 }

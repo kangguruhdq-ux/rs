@@ -77,4 +77,14 @@ class NurseController extends Controller
             return back()->withErrors(['discharge' => $e->getMessage()]);
         }
     }
+
+    public function destroy(Admission $admission): RedirectResponse
+    {
+        $num = $admission->admission_number;
+        if ($admission->status === Admission::STATUS_ACTIVE) {
+            return back()->withErrors(['delete' => 'Pasien masih aktif di rawat inap. Silakan pulangkan (discharge) terlebih dahulu sebelum menghapus riwayat.']);
+        }
+        $admission->delete();
+        return back()->with('success', "Riwayat rawat inap {$num} berhasil dihapus.");
+    }
 }

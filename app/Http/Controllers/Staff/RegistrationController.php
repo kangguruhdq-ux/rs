@@ -98,4 +98,14 @@ class RegistrationController extends Controller
             return back()->withInput()->withErrors(['walkin' => $e->getMessage()]);
         }
     }
+
+    public function destroyQueue(Queue $queue): RedirectResponse
+    {
+        $queueNumber = $queue->queue_number;
+        $queue->update(['status' => 'SKIPPED']);
+        if ($queue->appointment) {
+            $queue->appointment->update(['status' => Appointment::STATUS_CANCELLED, 'cancellation_reason' => 'Dibatalkan oleh Petugas Loket Pendaftaran']);
+        }
+        return back()->with('success', "Antrean #{$queueNumber} berhasil dibatalkan dan dikeluarkan dari antrean aktif.");
+    }
 }

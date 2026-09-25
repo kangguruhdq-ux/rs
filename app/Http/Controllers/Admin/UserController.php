@@ -71,4 +71,37 @@ class UserController extends Controller
             return back()->with('success', "Akun {$user->username} telah ditangguhkan.");
         }
     }
+
+    public function destroy(User $user): RedirectResponse
+    {
+        $actor = Auth::user();
+
+        if ($user->id === $actor->id) {
+            return back()->withErrors(['delete' => 'Anda tidak dapat menghapus akun Anda sendiri.']);
+        }
+
+        if ($user->isSuperAdmin()) {
+            $superAdminCount = User::where('role', User::ROLE_SUPER_ADMIN)->count();
+            if ($superAdminCount <= 1) {
+                return back()->withErrors(['delete' => 'Super Administrator terakhir tidak dapat dihapus.']);
+            }
+        }
+
+        $username = $user->username;
+        $name = $user->name;
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $username, $name, $actor) {
+            if ($user->patient) {
+                $user->patient->delete();
+            }
+            if ($user->doctor) {
+                $user->doctor->schedules()->delete();
+                $user->doctor->delete();
+            }
+            $user->delete();
+            AuditLog::record('USER_DELETED', null, ['username' => $username, 'name' => $name], null, $actor->id);
+        });
+
+        return redirect()->route('admin.users.index')->with('success', "Pengguna {$name} ({$username}) berhasil dihapus.");
+    }
 }

@@ -101,6 +101,13 @@
                                                     Lewati
                                                 </button>
                                             </form>
+                                            <form method="POST" action="{{ route('staff.registration.queues.destroy', $q) }}" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan dan menghapus antrean #{{ $q->queue_number }}?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="px-2.5 py-1.5 border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs font-semibold transition-colors" title="Batalkan Antrean">
+                                                    Batal
+                                                </button>
+                                            </form>
                                         @endif
                                     </div>
                                 </td>

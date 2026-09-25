@@ -87,4 +87,38 @@ class BillingController extends Controller
             ['Content-Type' => 'application/pdf']
         );
     }
+
+    public function cancel(Request $request, Invoice $invoice): RedirectResponse
+    {
+        if ($invoice->status === Invoice::STATUS_PAID) {
+            return back()->withErrors(['invoice' => 'Faktur yang sudah lunas tidak dapat dibatalkan.']);
+        }
+
+        $invoice->update([
+            'status' => Invoice::STATUS_CANCELLED,
+            'notes' => $request->input('reason', 'Dibatalkan oleh Administrator Rumah Sakit.'),
+        ]);
+
+        \App\Models\AuditLog::record('INVOICE_CANCELLED', $invoice, null, ['invoice_number' => $invoice->invoice_number], Auth::id());
+
+        return back()->with('success', "Faktur {$invoice->invoice_number} berhasil dibatalkan.");
+    }
+
+    public function destroy(Invoice $invoice): RedirectResponse
+    {
+        if ($invoice->status === Invoice::STATUS_PAID) {
+            return back()->withErrors(['invoice' => 'Faktur yang sudah berstatus lunas tidak dapat dihapus.']);
+        }
+
+        $invoiceNumber = $invoice->invoice_number;
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($invoice, $invoiceNumber) {
+            $invoice->items()->delete();
+            $invoice->payments()->delete();
+            $invoice->delete();
+            \App\Models\AuditLog::record('INVOICE_DELETED', null, ['invoice_number' => $invoiceNumber], null, Auth::id());
+        });
+
+        return redirect()->route('admin.billing.index')->with('success', "Riwayat faktur tagihan {$invoiceNumber} berhasil dihapus.");
+    }
 }

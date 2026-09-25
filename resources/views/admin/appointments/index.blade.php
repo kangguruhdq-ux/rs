@@ -129,6 +129,13 @@
                                         <a href="{{ route('admin.appointments.show', $app) }}" class="px-2.5 py-1 border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg text-xs">
                                             Rincian
                                         </a>
+                                        <form method="POST" action="{{ route('admin.appointments.destroy', $app) }}" onsubmit="return confirm('Hapus riwayat janji temu {{ $app->booking_code }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="px-2.5 py-1 border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 font-semibold rounded-lg text-xs transition-colors">
+                                                Hapus
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

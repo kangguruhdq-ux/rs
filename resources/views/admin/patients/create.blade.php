@@ -61,8 +61,8 @@
                             Jenis Kelamin <span class="text-red-500">*</span>
                         </label>
                         <select id="gender" name="gender" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden bg-white">
-                            <option value="M" {{ old('gender') == 'M' ? 'selected' : '' }}>Laki-laki</option>
-                            <option value="F" {{ old('gender') == 'F' ? 'selected' : '' }}>Perempuan</option>
+                            <option value="L" {{ old('gender', 'L') == 'L' || old('gender') == 'M' ? 'selected' : '' }}>Laki-laki</option>
+                            <option value="P" {{ old('gender') == 'P' || old('gender') == 'F' ? 'selected' : '' }}>Perempuan</option>
                         </select>
                     </div>
 

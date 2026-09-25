@@ -9,9 +9,18 @@
         <a href="{{ route('admin.patients.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors">
             &larr; Kembali ke Master Pasien
         </a>
-        <a href="{{ route('admin.patients.edit', $patient) }}" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition-colors shadow-xs">
-            Edit Biodata Pasien
-        </a>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('admin.patients.edit', $patient) }}" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition-colors shadow-xs">
+                Edit Biodata Pasien
+            </a>
+            <form method="POST" action="{{ route('admin.patients.destroy', $patient) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data pasien {{ $patient->full_name }}?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs transition-colors">
+                    Hapus Pasien
+                </button>
+            </form>
+        </div>
     </div>
 
     <!-- Master Header Card -->

@@ -162,4 +162,17 @@ class AppointmentController extends Controller
             ['Content-Type' => 'application/pdf']
         );
     }
+
+    public function destroy(Appointment $appointment): RedirectResponse
+    {
+        Gate::authorize('view', $appointment);
+
+        if (! in_array($appointment->status, [Appointment::STATUS_CANCELLED, Appointment::STATUS_COMPLETED, Appointment::STATUS_NO_SHOW, Appointment::STATUS_REJECTED])) {
+            return back()->withErrors(['delete' => 'Hanya janji temu yang telah selesai atau dibatalkan yang dapat dihapus dari riwayat.']);
+        }
+
+        $appointment->delete();
+
+        return redirect()->route('patient.appointments.index')->with('success', 'Riwayat janji temu berhasil dihapus dari daftar Anda.');
+    }
 }

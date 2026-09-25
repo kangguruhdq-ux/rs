@@ -27,6 +27,13 @@
                     Batalkan
                 </button>
             @endif
+            <form method="POST" action="{{ route('admin.appointments.destroy', $appointment) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus janji temu {{ $appointment->booking_code }}?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="px-3.5 py-1.5 border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-lg text-xs transition-colors">
+                    Hapus
+                </button>
+            </form>
         </div>
     </div>
 

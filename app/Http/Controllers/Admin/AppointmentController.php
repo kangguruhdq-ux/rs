@@ -121,4 +121,19 @@ class AppointmentController extends Controller
             ['Content-Type' => 'application/pdf']
         );
     }
+
+    public function destroy(Appointment $appointment): RedirectResponse
+    {
+        $code = $appointment->booking_code;
+
+        // Soft delete appointment and its queue if exists
+        if ($appointment->queue) {
+            $appointment->queue->update(['status' => 'SKIPPED']);
+        }
+        $appointment->delete();
+
+        \App\Models\AuditLog::record('APPOINTMENT_DELETED', null, ['booking_code' => $code], null, Auth::id());
+
+        return redirect()->route('admin.appointments.index')->with('success', "Riwayat janji temu {$code} berhasil dihapus.");
+    }
 }

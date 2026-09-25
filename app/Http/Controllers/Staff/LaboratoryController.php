@@ -79,4 +79,19 @@ class LaboratoryController extends Controller
             return back()->withInput()->withErrors(['lab' => $e->getMessage()]);
         }
     }
+
+    public function destroy(LabOrder $labOrder): RedirectResponse
+    {
+        $orderNumber = $labOrder->order_number;
+
+        if ($labOrder->result) {
+            $labOrder->result->items()->delete();
+            $labOrder->result->delete();
+        }
+
+        $labOrder->items()->delete();
+        $labOrder->delete();
+
+        return redirect()->route('staff.laboratory.index')->with('success', "Riwayat order lab {$orderNumber} berhasil dihapus.");
+    }
 }

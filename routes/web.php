@@ -62,6 +62,7 @@ Route::middleware(['auth', 'role:' . User::ROLE_PATIENT])->prefix('patient')->na
     Route::get('/appointments/{appointment}', [Patient\AppointmentController::class, 'show'])->name('appointments.show');
     Route::post('/appointments/{appointment}/cancel', [Patient\AppointmentController::class, 'cancel'])->name('appointments.cancel');
     Route::post('/appointments/{appointment}/check-in', [Patient\AppointmentController::class, 'checkIn'])->name('appointments.checkin');
+    Route::delete('/appointments/{appointment}', [Patient\AppointmentController::class, 'destroy'])->name('appointments.destroy');
     Route::get('/appointments/{appointment}/pdf', [Patient\AppointmentController::class, 'downloadPdf'])->name('appointments.pdf');
 
     // Medical Records
@@ -101,12 +102,14 @@ Route::middleware(['auth', 'role:' . User::ROLE_DOCTOR])->prefix('doctor')->name
     Route::get('/appointments/{appointment}', [Doctor\AppointmentController::class, 'show'])->name('appointments.show');
     Route::get('/appointments/{appointment}/consult', [Doctor\AppointmentController::class, 'consult'])->name('appointments.consult');
     Route::post('/appointments/{appointment}/consult', [Doctor\AppointmentController::class, 'storeConsultation'])->name('appointments.consult.store');
+    Route::delete('/appointments/{appointment}', [Doctor\AppointmentController::class, 'destroy'])->name('appointments.destroy');
 
     // Medical Records & Amendments
     Route::get('/medical-records', [Doctor\MedicalRecordController::class, 'index'])->name('medical-records.index');
     Route::get('/medical-records/{medicalRecord}', [Doctor\MedicalRecordController::class, 'show'])->name('medical-records.show');
     Route::get('/medical-records/{medicalRecord}/edit', [Doctor\MedicalRecordController::class, 'edit'])->name('medical-records.edit');
     Route::put('/medical-records/{medicalRecord}', [Doctor\MedicalRecordController::class, 'update'])->name('medical-records.update');
+    Route::delete('/medical-records/{medicalRecord}', [Doctor\MedicalRecordController::class, 'destroy'])->name('medical-records.destroy');
 });
 
 /*
@@ -119,38 +122,54 @@ Route::middleware(['auth'])->prefix('staff')->name('staff.')->group(function () 
     // Registration Staff Desk
     Route::middleware(['role:' . User::ROLE_REGISTRATION . ',' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_ADMIN])
         ->prefix('registration')->name('registration.')->group(function () {
-            Route::get('/', [Staff\RegistrationController::class, 'index'])->name('dashboard');
+            Route::get('/', [Staff\RegistrationController::class, 'index'])->name('index');
+            Route::get('/dashboard', [Staff\RegistrationController::class, 'index'])->name('dashboard');
             Route::post('/appointments/{appointment}/check-in', [Staff\RegistrationController::class, 'checkIn'])->name('checkin');
-            Route::post('/queues/{queue}/call', [Staff\RegistrationController::class, 'callQueue'])->name('queues.call');
-            Route::post('/queues/{queue}/skip', [Staff\RegistrationController::class, 'skipQueue'])->name('queues.skip');
+            Route::post('/check-in/{appointment}', [Staff\RegistrationController::class, 'checkIn'])->name('check-in');
+            Route::post('/queues/{queue}/call', [Staff\RegistrationController::class, 'callQueue'])->name('call');
+            Route::post('/call/{queue}', [Staff\RegistrationController::class, 'callQueue'])->name('queues.call');
+            Route::post('/queues/{queue}/skip', [Staff\RegistrationController::class, 'skipQueue'])->name('skip');
+            Route::post('/skip/{queue}', [Staff\RegistrationController::class, 'skipQueue'])->name('queues.skip');
+            Route::delete('/queues/{queue}', [Staff\RegistrationController::class, 'destroyQueue'])->name('queues.destroy');
             Route::post('/walkin', [Staff\RegistrationController::class, 'storeWalkin'])->name('walkin');
         });
 
     // Pharmacy Staff
     Route::middleware(['role:' . User::ROLE_PHARMACY . ',' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_ADMIN])
         ->prefix('pharmacy')->name('pharmacy.')->group(function () {
-            Route::get('/', [Staff\PharmacyController::class, 'index'])->name('dashboard');
+            Route::get('/', [Staff\PharmacyController::class, 'index'])->name('index');
+            Route::get('/dashboard', [Staff\PharmacyController::class, 'index'])->name('dashboard');
             Route::get('/prescriptions/{prescription}', [Staff\PharmacyController::class, 'show'])->name('show');
             Route::post('/prescriptions/{prescription}/dispense', [Staff\PharmacyController::class, 'dispense'])->name('dispense');
+            Route::delete('/prescriptions/{prescription}', [Staff\PharmacyController::class, 'destroy'])->name('prescriptions.destroy');
             Route::get('/inventory', [Staff\PharmacyController::class, 'inventory'])->name('inventory');
+            Route::post('/inventory', [Staff\PharmacyController::class, 'storeMedicine'])->name('inventory.store');
+            Route::put('/inventory/{medicine}', [Staff\PharmacyController::class, 'updateMedicine'])->name('inventory.update');
+            Route::delete('/inventory/{medicine}', [Staff\PharmacyController::class, 'destroyMedicine'])->name('inventory.destroy');
             Route::post('/inventory/{medicine}/adjust', [Staff\PharmacyController::class, 'adjustStock'])->name('inventory.adjust');
+            Route::post('/medicines/{medicine}/adjust', [Staff\PharmacyController::class, 'adjustStock'])->name('medicines.adjust');
         });
 
     // Laboratory Staff
     Route::middleware(['role:' . User::ROLE_LABORATORY . ',' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_ADMIN])
         ->prefix('laboratory')->name('laboratory.')->group(function () {
-            Route::get('/', [Staff\LaboratoryController::class, 'index'])->name('dashboard');
+            Route::get('/', [Staff\LaboratoryController::class, 'index'])->name('index');
+            Route::get('/dashboard', [Staff\LaboratoryController::class, 'index'])->name('dashboard');
             Route::get('/orders/{labOrder}', [Staff\LaboratoryController::class, 'show'])->name('show');
             Route::post('/orders/{labOrder}/collect-sample', [Staff\LaboratoryController::class, 'collectSample'])->name('collect-sample');
             Route::post('/orders/{labOrder}/submit-result', [Staff\LaboratoryController::class, 'submitResult'])->name('submit-result');
+            Route::delete('/orders/{labOrder}', [Staff\LaboratoryController::class, 'destroy'])->name('orders.destroy');
         });
 
     // Nurse Desk
     Route::middleware(['role:' . User::ROLE_NURSE . ',' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_ADMIN])
         ->prefix('nurse')->name('nurse.')->group(function () {
-            Route::get('/', [Staff\NurseController::class, 'index'])->name('dashboard');
+            Route::get('/', [Staff\NurseController::class, 'index'])->name('index');
+            Route::get('/dashboard', [Staff\NurseController::class, 'index'])->name('dashboard');
             Route::post('/inpatient/admit', [Staff\NurseController::class, 'admit'])->name('admit');
             Route::post('/inpatient/admissions/{admission}/discharge', [Staff\NurseController::class, 'discharge'])->name('discharge');
+            Route::post('/discharge/{admission}', [Staff\NurseController::class, 'discharge'])->name('discharge.alias');
+            Route::delete('/inpatient/admissions/{admission}', [Staff\NurseController::class, 'destroy'])->name('admissions.destroy');
         });
 });
 
@@ -171,8 +190,8 @@ Route::middleware(['auth', 'role:' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_A
     // Schedules Master
     Route::resource('schedules', Admin\ScheduleController::class);
 
-    // Patients Master
-    Route::resource('patients', Admin\PatientController::class)->only(['index', 'show', 'create', 'store']);
+    // Patients Master (Full CRUD)
+    Route::resource('patients', Admin\PatientController::class);
 
     // Appointments Management
     Route::get('/appointments', [Admin\AppointmentController::class, 'index'])->name('appointments.index');
@@ -181,16 +200,21 @@ Route::middleware(['auth', 'role:' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_A
     Route::get('/appointments/{appointment}', [Admin\AppointmentController::class, 'show'])->name('appointments.show');
     Route::post('/appointments/{appointment}/check-in', [Admin\AppointmentController::class, 'checkIn'])->name('appointments.checkin');
     Route::post('/appointments/{appointment}/cancel', [Admin\AppointmentController::class, 'cancel'])->name('appointments.cancel');
+    Route::delete('/appointments/{appointment}', [Admin\AppointmentController::class, 'destroy'])->name('appointments.destroy');
     Route::get('/appointments/{appointment}/pdf', [Admin\AppointmentController::class, 'downloadPdf'])->name('appointments.pdf');
 
     // Inpatient Bed Management
     Route::get('/inpatient', [Admin\InpatientController::class, 'index'])->name('inpatient.index');
-    Route::post('/inpatient/beds/{bed}/status', [Admin\InpatientController::class, 'updateBedStatus'])->name('inpatient.beds.status');
+    Route::match(['POST', 'PUT'], '/inpatient/beds/{bed}/status', [Admin\InpatientController::class, 'updateBedStatus'])->name('inpatient.beds.status');
+    Route::post('/inpatient/beds', [Admin\InpatientController::class, 'storeBed'])->name('inpatient.beds.store');
+    Route::delete('/inpatient/beds/{bed}', [Admin\InpatientController::class, 'destroyBed'])->name('inpatient.beds.destroy');
 
     // Billing & Invoices
     Route::get('/billing', [Admin\BillingController::class, 'index'])->name('billing.index');
     Route::get('/billing/invoices/{invoice}', [Admin\BillingController::class, 'show'])->name('billing.show');
     Route::post('/billing/invoices/{invoice}/payment', [Admin\BillingController::class, 'recordPayment'])->name('billing.payments.store');
+    Route::post('/billing/invoices/{invoice}/cancel', [Admin\BillingController::class, 'cancel'])->name('billing.invoices.cancel');
+    Route::delete('/billing/invoices/{invoice}', [Admin\BillingController::class, 'destroy'])->name('billing.invoices.destroy');
     Route::get('/billing/invoices/{invoice}/pdf', [Admin\BillingController::class, 'downloadPdf'])->name('billing.pdf');
 
     // Reports & Exports
@@ -200,6 +224,7 @@ Route::middleware(['auth', 'role:' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_A
     // Users & Suspension Management
     Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
     Route::post('/users/{user}/toggle-suspension', [Admin\UserController::class, 'toggleSuspension'])->name('users.toggle-suspension');
+    Route::delete('/users/{user}', [Admin\UserController::class, 'destroy'])->name('users.destroy');
 });
 
 /*

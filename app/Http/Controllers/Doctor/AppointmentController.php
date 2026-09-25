@@ -167,4 +167,14 @@ class AppointmentController extends Controller
             return back()->withInput()->withErrors(['consultation' => $e->getMessage()]);
         }
     }
+
+    public function destroy(Appointment $appointment): RedirectResponse
+    {
+        Gate::authorize('view', $appointment);
+
+        $code = $appointment->booking_code;
+        $appointment->delete();
+
+        return redirect()->route('doctor.appointments.index')->with('success', "Riwayat janji temu {$code} berhasil dihapus.");
+    }
 }

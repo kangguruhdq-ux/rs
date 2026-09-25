@@ -135,4 +135,27 @@ class DoctorController extends Controller
 
         return redirect()->route('admin.doctors.index')->with('success', "Data dokter {$doctor->full_name} berhasil diperbarui.");
     }
+
+    public function destroy(Doctor $doctor): RedirectResponse
+    {
+        $name = $doctor->full_name;
+
+        if ($doctor->appointments()->exists() || $doctor->medicalRecords()->exists()) {
+            $doctor->update(['status' => 'INACTIVE']);
+            AuditLog::record('DOCTOR_DEACTIVATED', $doctor, ['status' => 'ACTIVE'], ['status' => 'INACTIVE'], Auth::id());
+            return back()->with('success', "Dokter {$name} memiliki riwayat rekam medis/kunjungan, akun dinonaktifkan secara aman (INACTIVE).");
+        }
+
+        DB::transaction(function () use ($doctor, $name) {
+            $user = $doctor->user;
+            $doctor->schedules()->delete();
+            $doctor->delete();
+            if ($user) {
+                $user->delete();
+            }
+            AuditLog::record('DOCTOR_DELETED', null, ['name' => $name], null, Auth::id());
+        });
+
+        return redirect()->route('admin.doctors.index')->with('success', "Data dokter {$name} berhasil dihapus dari sistem.");
+    }
 }

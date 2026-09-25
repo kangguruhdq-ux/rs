@@ -70,4 +70,16 @@ class MedicalRecordController extends Controller
             return back()->withInput()->withErrors(['amend' => $e->getMessage()]);
         }
     }
+
+    public function destroy(MedicalRecord $medicalRecord): RedirectResponse
+    {
+        Gate::authorize('update', $medicalRecord);
+
+        $recordNumber = $medicalRecord->record_number;
+        $medicalRecord->delete();
+
+        \App\Models\AuditLog::record('MEDICAL_RECORD_DELETED', null, ['record_number' => $recordNumber], null, Auth::id());
+
+        return redirect()->route('doctor.medical-records.index')->with('success', "Rekam medis {$recordNumber} berhasil dihapus.");
+    }
 }

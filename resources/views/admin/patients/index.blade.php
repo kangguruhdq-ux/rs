@@ -83,6 +83,13 @@
                                         <a href="{{ route('admin.patients.edit', $p) }}" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold transition-colors">
                                             Edit
                                         </a>
+                                        <form method="POST" action="{{ route('admin.patients.destroy', $p) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data pasien {{ $p->full_name }} (RM: {{ $p->medical_record_number }})?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 font-semibold transition-colors">
+                                                Hapus
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

@@ -104,10 +104,10 @@ class AuthController extends Controller
         return match ($user->role) {
             User::ROLE_SUPER_ADMIN, User::ROLE_ADMIN => redirect()->route('admin.dashboard'),
             User::ROLE_DOCTOR => redirect()->route('doctor.dashboard'),
-            User::ROLE_NURSE => redirect()->route('staff.nurse.dashboard'),
-            User::ROLE_REGISTRATION => redirect()->route('staff.registration.dashboard'),
-            User::ROLE_PHARMACY => redirect()->route('staff.pharmacy.dashboard'),
-            User::ROLE_LABORATORY => redirect()->route('staff.laboratory.dashboard'),
+            User::ROLE_NURSE => redirect()->route('staff.nurse.index'),
+            User::ROLE_REGISTRATION => redirect()->route('staff.registration.index'),
+            User::ROLE_PHARMACY => redirect()->route('staff.pharmacy.index'),
+            User::ROLE_LABORATORY => redirect()->route('staff.laboratory.index'),
             default => redirect()->route('patient.dashboard'),
         };
     }
