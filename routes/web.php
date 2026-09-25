@@ -1,0 +1,227 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\Api\PaymentWebhookController;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Doctor;
+use App\Http\Controllers\Patient;
+use App\Http\Controllers\PublicSite\PublicController;
+use App\Http\Controllers\Staff;
+use App\Http\Controllers\SuperAdmin;
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Public Website Routes
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/about', [PublicController::class, 'about'])->name('about');
+Route::get('/clinics', [PublicController::class, 'clinics'])->name('clinics.index');
+Route::get('/doctors', [PublicController::class, 'doctors'])->name('doctors.index');
+Route::get('/services', [PublicController::class, 'services'])->name('services.index');
+Route::get('/facilities', [PublicController::class, 'facilities'])->name('facilities.index');
+Route::get('/emergency', [PublicController::class, 'emergency'])->name('emergency');
+Route::get('/articles', [PublicController::class, 'articles'])->name('articles.index');
+Route::get('/articles/{slug}', [PublicController::class, 'articleDetail'])->name('articles.show');
+Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
+Route::post('/contact', [PublicController::class, 'submitContact'])->name('contact.submit')->middleware('throttle:5,1');
+Route::get('/verify/{document_code}', [PublicController::class, 'verifyDocument'])->name('document.verify');
+
+// Public Payment Webhook
+Route::post('/api/payment/webhook', [PaymentWebhookController::class, 'handle'])->name('api.payment.webhook');
+
+/*
+|--------------------------------------------------------------------------
+| Authentication Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+});
+
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+/*
+|--------------------------------------------------------------------------
+| Patient Portal Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:' . User::ROLE_PATIENT])->prefix('patient')->name('patient.')->group(function () {
+    Route::get('/dashboard', [Patient\DashboardController::class, 'index'])->name('dashboard');
+
+    // Appointments
+    Route::get('/appointments', [Patient\AppointmentController::class, 'index'])->name('appointments.index');
+    Route::get('/appointments/create', [Patient\AppointmentController::class, 'create'])->name('appointments.create');
+    Route::get('/appointments/available-slots', [Patient\AppointmentController::class, 'getAvailableSlots'])->name('appointments.available-slots');
+    Route::post('/appointments', [Patient\AppointmentController::class, 'store'])->name('appointments.store');
+    Route::get('/appointments/{appointment}', [Patient\AppointmentController::class, 'show'])->name('appointments.show');
+    Route::post('/appointments/{appointment}/cancel', [Patient\AppointmentController::class, 'cancel'])->name('appointments.cancel');
+    Route::post('/appointments/{appointment}/check-in', [Patient\AppointmentController::class, 'checkIn'])->name('appointments.checkin');
+    Route::get('/appointments/{appointment}/pdf', [Patient\AppointmentController::class, 'downloadPdf'])->name('appointments.pdf');
+
+    // Medical Records
+    Route::get('/medical-records', [Patient\MedicalRecordController::class, 'index'])->name('medical-records.index');
+    Route::get('/medical-records/{medicalRecord}', [Patient\MedicalRecordController::class, 'show'])->name('medical-records.show');
+
+    // Prescriptions
+    Route::get('/prescriptions', [Patient\PrescriptionController::class, 'index'])->name('prescriptions.index');
+    Route::get('/prescriptions/{prescription}', [Patient\PrescriptionController::class, 'show'])->name('prescriptions.show');
+
+    // Laboratory
+    Route::get('/laboratory', [Patient\LaboratoryController::class, 'index'])->name('laboratory.index');
+    Route::get('/laboratory/{labOrder}', [Patient\LaboratoryController::class, 'show'])->name('laboratory.show');
+
+    // Invoices & Billing
+    Route::get('/invoices', [Patient\InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/{invoice}', [Patient\InvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('/invoices/{invoice}/pdf', [Patient\InvoiceController::class, 'downloadPdf'])->name('invoices.pdf');
+    Route::get('/invoices/{invoice}/pay/simulator', [Patient\InvoiceController::class, 'paySimulator'])->name('invoices.pay.simulator');
+    Route::post('/invoices/{invoice}/pay/simulator', [Patient\InvoiceController::class, 'processSimulatorPayment'])->name('invoices.pay.simulator.process');
+
+    // Profile
+    Route::get('/profile', [Patient\ProfileController::class, 'edit'])->name('profile');
+    Route::put('/profile', [Patient\ProfileController::class, 'update'])->name('profile.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Doctor Portal Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:' . User::ROLE_DOCTOR])->prefix('doctor')->name('doctor.')->group(function () {
+    Route::get('/dashboard', [Doctor\DashboardController::class, 'index'])->name('dashboard');
+
+    // Appointments & Clinical Consultations
+    Route::get('/appointments', [Doctor\AppointmentController::class, 'index'])->name('appointments.index');
+    Route::get('/appointments/{appointment}', [Doctor\AppointmentController::class, 'show'])->name('appointments.show');
+    Route::get('/appointments/{appointment}/consult', [Doctor\AppointmentController::class, 'consult'])->name('appointments.consult');
+    Route::post('/appointments/{appointment}/consult', [Doctor\AppointmentController::class, 'storeConsultation'])->name('appointments.consult.store');
+
+    // Medical Records & Amendments
+    Route::get('/medical-records', [Doctor\MedicalRecordController::class, 'index'])->name('medical-records.index');
+    Route::get('/medical-records/{medicalRecord}', [Doctor\MedicalRecordController::class, 'show'])->name('medical-records.show');
+    Route::get('/medical-records/{medicalRecord}/edit', [Doctor\MedicalRecordController::class, 'edit'])->name('medical-records.edit');
+    Route::put('/medical-records/{medicalRecord}', [Doctor\MedicalRecordController::class, 'update'])->name('medical-records.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Staff Portal Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth'])->prefix('staff')->name('staff.')->group(function () {
+
+    // Registration Staff Desk
+    Route::middleware(['role:' . User::ROLE_REGISTRATION . ',' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_ADMIN])
+        ->prefix('registration')->name('registration.')->group(function () {
+            Route::get('/', [Staff\RegistrationController::class, 'index'])->name('dashboard');
+            Route::post('/appointments/{appointment}/check-in', [Staff\RegistrationController::class, 'checkIn'])->name('checkin');
+            Route::post('/queues/{queue}/call', [Staff\RegistrationController::class, 'callQueue'])->name('queues.call');
+            Route::post('/queues/{queue}/skip', [Staff\RegistrationController::class, 'skipQueue'])->name('queues.skip');
+            Route::post('/walkin', [Staff\RegistrationController::class, 'storeWalkin'])->name('walkin');
+        });
+
+    // Pharmacy Staff
+    Route::middleware(['role:' . User::ROLE_PHARMACY . ',' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_ADMIN])
+        ->prefix('pharmacy')->name('pharmacy.')->group(function () {
+            Route::get('/', [Staff\PharmacyController::class, 'index'])->name('dashboard');
+            Route::get('/prescriptions/{prescription}', [Staff\PharmacyController::class, 'show'])->name('show');
+            Route::post('/prescriptions/{prescription}/dispense', [Staff\PharmacyController::class, 'dispense'])->name('dispense');
+            Route::get('/inventory', [Staff\PharmacyController::class, 'inventory'])->name('inventory');
+            Route::post('/inventory/{medicine}/adjust', [Staff\PharmacyController::class, 'adjustStock'])->name('inventory.adjust');
+        });
+
+    // Laboratory Staff
+    Route::middleware(['role:' . User::ROLE_LABORATORY . ',' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_ADMIN])
+        ->prefix('laboratory')->name('laboratory.')->group(function () {
+            Route::get('/', [Staff\LaboratoryController::class, 'index'])->name('dashboard');
+            Route::get('/orders/{labOrder}', [Staff\LaboratoryController::class, 'show'])->name('show');
+            Route::post('/orders/{labOrder}/collect-sample', [Staff\LaboratoryController::class, 'collectSample'])->name('collect-sample');
+            Route::post('/orders/{labOrder}/submit-result', [Staff\LaboratoryController::class, 'submitResult'])->name('submit-result');
+        });
+
+    // Nurse Desk
+    Route::middleware(['role:' . User::ROLE_NURSE . ',' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_ADMIN])
+        ->prefix('nurse')->name('nurse.')->group(function () {
+            Route::get('/', [Staff\NurseController::class, 'index'])->name('dashboard');
+            Route::post('/inpatient/admit', [Staff\NurseController::class, 'admit'])->name('admit');
+            Route::post('/inpatient/admissions/{admission}/discharge', [Staff\NurseController::class, 'discharge'])->name('discharge');
+        });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin Portal Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_ADMIN])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+
+    // Clinics Master
+    Route::resource('clinics', Admin\ClinicController::class);
+
+    // Doctors Master
+    Route::resource('doctors', Admin\DoctorController::class);
+
+    // Schedules Master
+    Route::resource('schedules', Admin\ScheduleController::class);
+
+    // Patients Master
+    Route::resource('patients', Admin\PatientController::class)->only(['index', 'show', 'create', 'store']);
+
+    // Appointments Management
+    Route::get('/appointments', [Admin\AppointmentController::class, 'index'])->name('appointments.index');
+    Route::get('/appointments/create', [Admin\AppointmentController::class, 'create'])->name('appointments.create');
+    Route::post('/appointments', [Admin\AppointmentController::class, 'store'])->name('appointments.store');
+    Route::get('/appointments/{appointment}', [Admin\AppointmentController::class, 'show'])->name('appointments.show');
+    Route::post('/appointments/{appointment}/check-in', [Admin\AppointmentController::class, 'checkIn'])->name('appointments.checkin');
+    Route::post('/appointments/{appointment}/cancel', [Admin\AppointmentController::class, 'cancel'])->name('appointments.cancel');
+    Route::get('/appointments/{appointment}/pdf', [Admin\AppointmentController::class, 'downloadPdf'])->name('appointments.pdf');
+
+    // Inpatient Bed Management
+    Route::get('/inpatient', [Admin\InpatientController::class, 'index'])->name('inpatient.index');
+    Route::post('/inpatient/beds/{bed}/status', [Admin\InpatientController::class, 'updateBedStatus'])->name('inpatient.beds.status');
+
+    // Billing & Invoices
+    Route::get('/billing', [Admin\BillingController::class, 'index'])->name('billing.index');
+    Route::get('/billing/invoices/{invoice}', [Admin\BillingController::class, 'show'])->name('billing.show');
+    Route::post('/billing/invoices/{invoice}/payment', [Admin\BillingController::class, 'recordPayment'])->name('billing.payments.store');
+    Route::get('/billing/invoices/{invoice}/pdf', [Admin\BillingController::class, 'downloadPdf'])->name('billing.pdf');
+
+    // Reports & Exports
+    Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export/appointments', [Admin\ReportController::class, 'exportAppointments'])->name('reports.export.appointments');
+
+    // Users & Suspension Management
+    Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
+    Route::post('/users/{user}/toggle-suspension', [Admin\UserController::class, 'toggleSuspension'])->name('users.toggle-suspension');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Super Admin Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:' . User::ROLE_SUPER_ADMIN])->prefix('superadmin')->name('superadmin.')->group(function () {
+    // Settings & Branding
+    Route::get('/settings', [SuperAdmin\SettingController::class, 'index'])->name('settings');
+    Route::post('/settings', [SuperAdmin\SettingController::class, 'update'])->name('settings.update');
+
+    // Audit Logs
+    Route::get('/audit', [SuperAdmin\AuditController::class, 'index'])->name('audit.index');
+
+    // Database Backups
+    Route::get('/backup', [SuperAdmin\BackupController::class, 'index'])->name('backup.index');
+    Route::post('/backup', [SuperAdmin\BackupController::class, 'store'])->name('backup.store');
+    Route::post('/backup/{backup}/verify', [SuperAdmin\BackupController::class, 'verify'])->name('backup.verify');
+    Route::get('/backup/{backup}/download', [SuperAdmin\BackupController::class, 'download'])->name('backup.download');
+    Route::delete('/backup/{backup}', [SuperAdmin\BackupController::class, 'destroy'])->name('backup.destroy');
+
+    // System Health Diagnostics
+    Route::get('/health', [SuperAdmin\HealthController::class, 'index'])->name('health.index');
+});
