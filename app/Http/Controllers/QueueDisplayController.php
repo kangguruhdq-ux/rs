@@ -14,7 +14,7 @@ class QueueDisplayController extends Controller
     public function index(): View
     {
         $today = Carbon::today();
-        $clinics = Clinic::where('is_active', true)->with('doctors')->orderBy('sort_order')->get();
+        $clinics = Clinic::where('is_active', true)->with('doctors')->orderBy('name')->get();
         $hospitalName = Setting::get('hospital_name', 'NEOS HOSPITAL');
 
         return view('public.queue-display', compact('clinics', 'today', 'hospitalName'));
@@ -24,7 +24,7 @@ class QueueDisplayController extends Controller
     {
         $today = Carbon::today();
 
-        $clinics = Clinic::where('is_active', true)->orderBy('sort_order')->get()->map(function ($clinic) use ($today) {
+        $clinics = Clinic::where('is_active', true)->orderBy('name')->get()->map(function ($clinic) use ($today) {
             $currentQueue = Queue::where('clinic_id', $clinic->id)
                 ->whereDate('queue_date', $today)
                 ->whereIn('status', [Queue::STATUS_CALLED, Queue::STATUS_SERVING])
