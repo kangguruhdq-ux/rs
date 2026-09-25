@@ -8,7 +8,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {{-- Left: Text & CTA --}}
-            <div class="lg:col-span-7">
+            <div class="lg:col-span-7 reveal-left">
                 <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-950/80 text-teal-300 border border-teal-800/80 mb-6">
                     <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
                     Akreditasi Paripurna KARS Bintang Lima
@@ -58,7 +58,7 @@
             </div>
 
             {{-- Right: Authentic Hospital Image --}}
-            <div class="lg:col-span-5 relative">
+            <div class="lg:col-span-5 relative reveal-right">
                 <div class="relative rounded-3xl overflow-hidden border border-slate-700 shadow-2xl bg-slate-800 group">
                     <img src="{{ asset('images/hospital-exterior.jpg') }}" alt="Gedung NEOS HOSPITAL" class="w-full h-80 sm:h-96 object-cover group-hover:scale-105 transition-transform duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>

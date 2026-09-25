@@ -10,10 +10,63 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
-@keyframes fadeSlideUp {
+/* ==========================================================================
+   SMOOTH GRADUAL ENTRANCE & SCROLL REVEAL (Anti-Slop / Calibrated Motion)
+   ========================================================================== */
+
+/* Universal Scroll Reveal */
+.reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+.reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Slide in from left */
+.reveal-left {
+    opacity: 0;
+    transform: translateX(-24px);
+    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+.reveal-left.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Slide in from right */
+.reveal-right {
+    opacity: 0;
+    transform: translateX(24px);
+    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+.reveal-right.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Scale & fade reveal */
+.reveal-scale {
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+.reveal-scale.is-visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Page entrance keyframe */
+@keyframes pageFadeUp {
     0% {
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(12px);
     }
     100% {
         opacity: 1;
@@ -21,27 +74,35 @@
     }
 }
 
-@keyframes fadeIn {
-    0% {
-        opacity: 0;
-    }
-    100% {
-        opacity: 1;
-    }
-}
-
 .page-entrance {
-    animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: pageFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.fade-in {
-    animation: fadeIn 0.35s ease-out both;
-}
-
+/* Interactive Card Micro-interactions */
 .interactive-card {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
 }
 .interactive-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.09), 0 6px 12px -4px rgba(15, 23, 42, 0.04);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.10), 0 8px 16px -6px rgba(15, 23, 42, 0.05);
+}
+
+/* Interactive buttons with tactile press feel */
+a.btn, button, .interactive-btn {
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease;
+}
+a.btn:active, button:active, .interactive-btn:active {
+    transform: scale(0.975);
+}
+
+/* Smooth image zoom inside cards */
+.img-zoom-container {
+    overflow: hidden;
+}
+.img-zoom-container img {
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.interactive-card:hover .img-zoom-container img,
+.group:hover .img-zoom-container img {
+    transform: scale(1.04);
 }
