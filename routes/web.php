@@ -29,6 +29,13 @@ Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
 Route::post('/contact', [PublicController::class, 'submitContact'])->name('contact.submit')->middleware('throttle:5,1');
 Route::get('/verify/{document_code}', [PublicController::class, 'verifyDocument'])->name('document.verify');
 
+// Medical Check Up, Info Kamar & Jadwal Dokter (Bethesda Features)
+Route::get('/mcu', [PublicController::class, 'mcu'])->name('public.mcu');
+Route::get('/mcu-packages', [PublicController::class, 'mcu'])->name('mcu.index');
+Route::get('/bed-availability', [PublicController::class, 'bedAvailability'])->name('public.beds');
+Route::get('/ketersediaan-kamar', [PublicController::class, 'bedAvailability'])->name('public.bed-availability');
+Route::get('/schedules', [PublicController::class, 'schedules'])->name('public.schedules');
+
 // Public Payment Webhook
 Route::post('/api/payment/webhook', [PaymentWebhookController::class, 'handle'])->name('api.payment.webhook');
 
@@ -228,10 +235,10 @@ Route::middleware(['auth', 'role:' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_A
     Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export/appointments', [Admin\ReportController::class, 'exportAppointments'])->name('reports.export.appointments');
 
-    // Users & Suspension Management
-    Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
+    // Users & Suspension Management (Full CRUD)
+    Route::resource('users', Admin\UserController::class);
     Route::post('/users/{user}/toggle-suspension', [Admin\UserController::class, 'toggleSuspension'])->name('users.toggle-suspension');
-    Route::delete('/users/{user}', [Admin\UserController::class, 'destroy'])->name('users.destroy');
+    Route::match(['POST', 'PATCH'], '/users/{user}/suspend', [Admin\UserController::class, 'toggleSuspension'])->name('users.suspend');
 
     // Medicines Master (Pharmacy Inventory)
     Route::resource('medicines', Admin\MedicineController::class);
@@ -245,6 +252,15 @@ Route::middleware(['auth', 'role:' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_A
 
     // Articles Master (Artikel Kesehatan & Thumbnail)
     Route::resource('articles', Admin\ArticleController::class);
+
+    // MCU Packages Master (Full CRUD)
+    Route::resource('mcu-packages', Admin\McuPackageController::class);
+
+    // Visitor Contact Messages & Inquiries
+    Route::get('/contact-messages', [Admin\ContactMessageController::class, 'index'])->name('contact-messages.index');
+    Route::get('/contact-messages/{contactMessage}', [Admin\ContactMessageController::class, 'show'])->name('contact-messages.show');
+    Route::post('/contact-messages/{contactMessage}/reply', [Admin\ContactMessageController::class, 'reply'])->name('contact-messages.reply');
+    Route::delete('/contact-messages/{contactMessage}', [Admin\ContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
 
     // Web Settings & Media Management
     Route::get('/web-settings', [Admin\WebSettingController::class, 'index'])->name('web-settings.index');
@@ -263,9 +279,13 @@ Route::middleware(['auth', 'role:' . User::ROLE_SUPER_ADMIN])->prefix('superadmi
 
     // Audit Logs
     Route::get('/audit', [SuperAdmin\AuditController::class, 'index'])->name('audit.index');
+    Route::get('/audit/view', [SuperAdmin\AuditController::class, 'index'])->name('audit');
+    Route::post('/audit/clear', [SuperAdmin\AuditController::class, 'clear'])->name('audit.clear');
+    Route::get('/audit/export', [SuperAdmin\AuditController::class, 'export'])->name('audit.export');
 
     // Database Backups
     Route::get('/backup', [SuperAdmin\BackupController::class, 'index'])->name('backup.index');
+    Route::get('/backup/list', [SuperAdmin\BackupController::class, 'index'])->name('backup');
     Route::post('/backup', [SuperAdmin\BackupController::class, 'store'])->name('backup.store');
     Route::post('/backup/{backup}/verify', [SuperAdmin\BackupController::class, 'verify'])->name('backup.verify');
     Route::get('/backup/{backup}/download', [SuperAdmin\BackupController::class, 'download'])->name('backup.download');
@@ -273,4 +293,5 @@ Route::middleware(['auth', 'role:' . User::ROLE_SUPER_ADMIN])->prefix('superadmi
 
     // System Health Diagnostics
     Route::get('/health', [SuperAdmin\HealthController::class, 'index'])->name('health.index');
+    Route::get('/health/status', [SuperAdmin\HealthController::class, 'index'])->name('health');
 });
