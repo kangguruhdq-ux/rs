@@ -56,18 +56,10 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @foreach($articles as $idx => $article)
-                    @php
-                        $artImgMap = [0 => 'article-1.jpg', 1 => 'article-2.jpg', 2 => 'article-3.jpg'];
-                        $artImg = $artImgMap[$idx % 3];
-                    @endphp
                     <article class="interactive-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col justify-between">
                         <div>
                             <div class="w-full h-48 overflow-hidden bg-slate-100 relative group">
-                                @if($article->featured_image)
-                                    <img src="{{ asset('storage/' . $article->featured_image) }}" alt="{{ $article->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                @else
-                                    <img src="{{ asset('images/' . $artImg) }}" alt="{{ $article->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                @endif
+                                <img src="{{ $article->featured_image_url }}" alt="{{ $article->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                 <span class="absolute top-3 left-3 text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/90 text-teal-800 backdrop-blur-xs border border-teal-100 shadow-2xs uppercase tracking-wider">
                                     {{ $article->category->name ?? 'Kesehatan Umum' }}
                                 </span>

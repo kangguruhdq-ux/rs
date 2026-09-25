@@ -38,11 +38,9 @@
                         </div>
                     @endif
 
-                    @if($article->featured_image)
-                        <div class="mb-8 rounded-xl overflow-hidden">
-                            <img src="{{ asset('storage/' . $article->featured_image) }}" alt="{{ $article->title }}" class="w-full h-auto object-cover max-h-96">
-                        </div>
-                    @endif
+                    <div class="mb-8 rounded-2xl overflow-hidden shadow-xs border border-slate-200">
+                        <img src="{{ $article->featured_image_url }}" alt="{{ $article->title }}" class="w-full h-auto object-cover max-h-96">
+                    </div>
 
                     <!-- Body Content -->
                     <div class="prose prose-slate max-w-none text-slate-700 text-base leading-relaxed space-y-4">

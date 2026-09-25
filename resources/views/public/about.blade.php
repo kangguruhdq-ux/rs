@@ -22,7 +22,7 @@
             </div>
             <div class="lg:col-span-5">
                 <div class="rounded-3xl overflow-hidden border border-slate-700 shadow-2xl relative group">
-                    <img src="{{ asset('images/hospital-exterior.jpg') }}" alt="Gedung Rumah Sakit" class="w-full h-80 object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="{{ \App\Models\Setting::getExteriorImageUrl() }}" alt="Gedung {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}" class="w-full h-80 object-cover group-hover:scale-105 transition-transform duration-500">
                     <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-slate-900/80 backdrop-blur-md border border-slate-700 text-xs text-white text-center font-medium">
                         Kompleks Medis Modern & Terintegrasi
                     </div>
@@ -116,14 +116,10 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($facilities as $index => $facility)
-                @php
-                    $facImgs = ['facility-ward.jpg', 'facility-bed.jpg', 'facility-lab.jpg', 'facility-pharmacy.jpg', 'facility-emergency.jpg', 'facility-radiology.jpg'];
-                    $curImg = $facImgs[$index % count($facImgs)];
-                @endphp
                 <div class="interactive-card bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="h-40 w-full overflow-hidden bg-slate-100">
-                            <img src="{{ asset('images/' . $curImg) }}" alt="{{ $facility->name }}" class="w-full h-full object-cover">
+                            <img src="{{ $facility->photo_url }}" alt="{{ $facility->name }}" class="w-full h-full object-cover">
                         </div>
                         <div class="p-6">
                             <div class="flex items-center justify-between mb-3">

@@ -25,32 +25,13 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($facilities as $index => $facility)
-                @php
-                    $codeLower = strtolower($facility->code ?? '');
-                    $catLower = strtolower($facility->category ?? '');
-                    $nameLower = strtolower($facility->name ?? '');
-
-                    if (str_contains($nameLower, 'igd') || str_contains($catLower, 'darurat') || str_contains($codeLower, 'igd')) {
-                        $facilityImg = 'facility-emergency.jpg';
-                    } elseif (str_contains($nameLower, 'lab') || str_contains($catLower, 'laborat')) {
-                        $facilityImg = 'facility-lab.jpg';
-                    } elseif (str_contains($nameLower, 'farmasi') || str_contains($catLower, 'farmasi')) {
-                        $facilityImg = 'facility-pharmacy.jpg';
-                    } elseif (str_contains($nameLower, 'radiologi') || str_contains($catLower, 'radiologi') || str_contains($nameLower, 'ct')) {
-                        $facilityImg = 'facility-radiology.jpg';
-                    } elseif (str_contains($nameLower, 'vvip') || str_contains($nameLower, 'vip') || str_contains($nameLower, 'kamar')) {
-                        $facilityImg = 'facility-bed.jpg';
-                    } else {
-                        $facilityImg = ($index % 2 === 0) ? 'facility-ward.jpg' : 'facility-bed.jpg';
-                    }
-                @endphp
                 <div class="interactive-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col justify-between">
                     <div>
                         {{-- Facility Image --}}
                         <div class="h-48 w-full overflow-hidden bg-slate-100 relative group">
-                            <img src="{{ asset('images/' . $facilityImg) }}" alt="{{ $facility->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <img src="{{ $facility->photo_url }}" alt="{{ $facility->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                             <span class="absolute top-3 left-3 font-mono text-[10px] font-bold px-2.5 py-1 rounded-md bg-slate-900/80 text-white backdrop-blur-xs">
-                                {{ $facility->code }}
+                                {{ $facility->code ?? ('FAC-' . $facility->id) }}
                             </span>
                             <span class="absolute top-3 right-3 text-[10px] font-bold px-2 py-1 rounded-md bg-teal-600/90 text-white backdrop-blur-xs">
                                 {{ $facility->category ?? 'Fasilitas' }}

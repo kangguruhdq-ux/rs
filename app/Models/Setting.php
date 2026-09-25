@@ -51,4 +51,67 @@ class Setting extends Model
 
         return $setting;
     }
+
+    public static function getLogoUrl(): ?string
+    {
+        $logo = static::get('hospital_logo');
+        if ($logo) {
+            if (str_starts_with($logo, 'http://') || str_starts_with($logo, 'https://')) {
+                return $logo;
+            }
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($logo) || file_exists(public_path('storage/' . $logo))) {
+                return asset('storage/' . $logo);
+            }
+            if (file_exists(public_path('images/' . $logo))) {
+                return asset('images/' . $logo);
+            }
+            if (file_exists(public_path($logo))) {
+                return asset($logo);
+            }
+            return asset('storage/' . $logo);
+        }
+        return null;
+    }
+
+    public static function getExteriorImageUrl(): string
+    {
+        $img = static::get('hospital_exterior_image');
+        if ($img) {
+            if (str_starts_with($img, 'http://') || str_starts_with($img, 'https://')) {
+                return $img;
+            }
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($img) || file_exists(public_path('storage/' . $img))) {
+                return asset('storage/' . $img);
+            }
+            if (file_exists(public_path('images/' . $img))) {
+                return asset('images/' . $img);
+            }
+            if (file_exists(public_path($img))) {
+                return asset($img);
+            }
+            return asset('storage/' . $img);
+        }
+        return asset('images/hospital-exterior.jpg');
+    }
+
+    public static function getHeroImageUrl(): string
+    {
+        $img = static::get('hospital_hero_image');
+        if ($img) {
+            if (str_starts_with($img, 'http://') || str_starts_with($img, 'https://')) {
+                return $img;
+            }
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($img) || file_exists(public_path('storage/' . $img))) {
+                return asset('storage/' . $img);
+            }
+            if (file_exists(public_path('images/' . $img))) {
+                return asset('images/' . $img);
+            }
+            if (file_exists(public_path($img))) {
+                return asset($img);
+            }
+            return asset('storage/' . $img);
+        }
+        return asset('images/hospital-exterior.jpg');
+    }
 }

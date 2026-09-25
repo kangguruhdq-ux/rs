@@ -100,4 +100,12 @@ class MedicalRecord extends Model
 
         return $candidate;
     }
+
+    public function getIcd10CodeAttribute(): ?string
+    {
+        if (preg_match('/\[([A-Z][0-9]{1,2}(?:\.[0-9]{1,2})?)\]|\(([A-Z][0-9]{1,2}(?:\.[0-9]{1,2})?)\)/i', $this->diagnosis ?? '', $matches)) {
+            return strtoupper($matches[1] ?: $matches[2]);
+        }
+        return null;
+    }
 }

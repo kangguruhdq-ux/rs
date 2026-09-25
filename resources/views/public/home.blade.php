@@ -60,7 +60,7 @@
             {{-- Right: Authentic Hospital Image --}}
             <div class="lg:col-span-5 relative reveal-right">
                 <div class="relative rounded-3xl overflow-hidden border border-slate-700 shadow-2xl bg-slate-800 group">
-                    <img src="{{ asset('images/hospital-exterior.jpg') }}" alt="Gedung NEOS HOSPITAL" class="w-full h-80 sm:h-96 object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="{{ \App\Models\Setting::getExteriorImageUrl() }}" alt="Gedung {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}" class="w-full h-80 sm:h-96 object-cover group-hover:scale-105 transition-transform duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
                     <div class="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-slate-900/80 backdrop-blur-md border border-slate-700/60 flex items-center justify-between">
                         <div>
@@ -189,21 +189,11 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             @foreach($doctors as $index => $doc)
-            @php
-                $doctorImgMap = [
-                    1 => 'doctor-1.jpg',
-                    2 => 'doctor-2.jpg',
-                    3 => 'doctor-3.jpg',
-                    4 => 'doctor-4.jpg',
-                    5 => 'doctor-5.jpg',
-                ];
-                $docImg = $doctorImgMap[$doc->id] ?? ('doctor-' . (($index % 5) + 1) . '.jpg');
-            @endphp
             <div class="interactive-card bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
                 <div>
                     {{-- Doctor Photo --}}
                     <div class="w-full h-48 rounded-xl overflow-hidden bg-slate-200 mb-4 border border-slate-200 relative group">
-                        <img src="{{ asset('images/' . $docImg) }}" alt="{{ $doc->full_name }}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
+                        <img src="{{ $doc->photo_url }}" alt="{{ $doc->full_name }}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
                         <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-slate-900/80 text-white backdrop-blur-xs">
                             {{ $doc->status === 'ACTIVE' ? 'PRAKTIK AKTIF' : 'CUTI' }}
                         </span>
@@ -241,18 +231,10 @@
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         @foreach($articles as $idx => $art)
-        @php
-            $artImgMap = [
-                0 => 'article-1.jpg',
-                1 => 'article-2.jpg',
-                2 => 'article-3.jpg',
-            ];
-            $artImg = $artImgMap[$idx % 3];
-        @endphp
         <article class="interactive-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-2xs">
             <div>
                 <div class="h-44 w-full overflow-hidden bg-slate-100 relative group">
-                    <img src="{{ asset('images/' . $artImg) }}" alt="{{ $art->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <img src="{{ $art->featured_image_url }}" alt="{{ $art->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     <span class="absolute top-3 left-3 text-[10px] font-bold text-teal-900 bg-teal-50/90 backdrop-blur-xs px-2.5 py-1 rounded-full border border-teal-200 uppercase tracking-wider">
                         {{ $art->category->name ?? 'Kesehatan' }}
                     </span>

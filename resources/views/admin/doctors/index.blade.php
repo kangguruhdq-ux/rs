@@ -57,8 +57,15 @@
                         @foreach($doctors as $doc)
                             <tr class="hover:bg-slate-50/60 transition-colors">
                                 <td class="px-6 py-4">
-                                    <div class="font-bold text-slate-900">{{ $doc->full_name }}</div>
-                                    <div class="text-xs text-teal-600 font-medium">{{ $doc->specialization }}</div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                                            <img src="{{ $doc->photo_url }}" alt="{{ $doc->full_name }}" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-slate-900">{{ $doc->full_name }}</div>
+                                            <div class="text-xs text-teal-600 font-medium">{{ $doc->specialization }}</div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 text-xs font-semibold text-slate-800">
                                     {{ $doc->clinic->name ?? 'Poliklinik' }}

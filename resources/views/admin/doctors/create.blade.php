@@ -28,7 +28,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('admin.doctors.store') }}" class="p-6 sm:p-8 space-y-6">
+        <form method="POST" action="{{ route('admin.doctors.store') }}" enctype="multipart/form-data" x-data="{ photoPreview: null }" class="p-6 sm:p-8 space-y-6">
             @csrf
 
             <!-- Akun Pengguna -->
@@ -125,6 +125,28 @@
                             Biografi Singkat Dokter
                         </label>
                         <textarea id="biography" name="biography" rows="3" placeholder="Profil pengalaman klinis dokter..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">{{ old('biography') }}</textarea>
+                    </div>
+
+                    <div class="sm:col-span-2 pt-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                            Foto Profil Dokter (Opsional)
+                        </label>
+                        <div class="flex items-center gap-4">
+                            <div class="w-20 h-20 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+                                <template x-if="photoPreview">
+                                    <img :src="photoPreview" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="!photoPreview">
+                                    <svg class="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    </svg>
+                                </template>
+                            </div>
+                            <div class="flex-1">
+                                <input type="file" id="photo" name="photo" accept="image/*" @change="const file = $event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = (e) => { photoPreview = e.target.result; }; reader.readAsDataURL(file); }" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
+                                <p class="text-[11px] text-slate-400 mt-1">Format: JPG, PNG, WEBP. Maksimal 2MB. Otomatis tampil di web publik & kartu dokter.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

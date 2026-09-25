@@ -32,6 +32,13 @@ Route::get('/verify/{document_code}', [PublicController::class, 'verifyDocument'
 // Public Payment Webhook
 Route::post('/api/payment/webhook', [PaymentWebhookController::class, 'handle'])->name('api.payment.webhook');
 
+// TV Screen Queue Display & Live Status
+Route::get('/display/queues', [\App\Http\Controllers\QueueDisplayController::class, 'index'])->name('display.queues');
+Route::get('/api/queues/active', [\App\Http\Controllers\QueueDisplayController::class, 'getActiveQueues'])->name('api.queues.active');
+
+// Master ICD-10 Search Autocomplete
+Route::get('/api/icd10/search', [\App\Http\Controllers\Api\Icd10Controller::class, 'search'])->name('api.icd10.search');
+
 /*
 |--------------------------------------------------------------------------
 | Authentication Routes
@@ -225,6 +232,23 @@ Route::middleware(['auth', 'role:' . User::ROLE_ADMIN . ',' . User::ROLE_SUPER_A
     Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
     Route::post('/users/{user}/toggle-suspension', [Admin\UserController::class, 'toggleSuspension'])->name('users.toggle-suspension');
     Route::delete('/users/{user}', [Admin\UserController::class, 'destroy'])->name('users.destroy');
+
+    // Medicines Master (Pharmacy Inventory)
+    Route::resource('medicines', Admin\MedicineController::class);
+    Route::post('/medicines/{medicine}/adjust', [Admin\MedicineController::class, 'adjustStock'])->name('medicines.adjust');
+
+    // Facilities Master (Fasilitas RS & Foto)
+    Route::resource('facilities', Admin\HospitalFacilityController::class);
+
+    // Services Master (Layanan & Tarif Medis)
+    Route::resource('services', Admin\HospitalServiceController::class);
+
+    // Articles Master (Artikel Kesehatan & Thumbnail)
+    Route::resource('articles', Admin\ArticleController::class);
+
+    // Web Settings & Media Management
+    Route::get('/web-settings', [Admin\WebSettingController::class, 'index'])->name('web-settings.index');
+    Route::post('/web-settings', [Admin\WebSettingController::class, 'update'])->name('web-settings.update');
 });
 
 /*

@@ -161,11 +161,33 @@
                     <textarea id="physical_examination" name="physical_examination" rows="3" placeholder="Kepala, Leher, Thorax, Abdomen, Ekstremitas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">{{ old('physical_examination') }}</textarea>
                 </div>
 
-                <div>
-                    <label for="diagnosis" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Diagnosis Kerja / Utama <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" id="diagnosis" name="diagnosis" value="{{ old('diagnosis') }}" required placeholder="Cth: Hipertensi Grade 1, Faringitis Akut..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                <div class="relative">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="diagnosis" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                            Diagnosis Kerja / Utama (ICD-10) <span class="text-red-500">*</span>
+                        </label>
+                        <span class="text-[10px] text-teal-700 font-semibold bg-teal-50 px-2 py-0.5 rounded border border-teal-200">ICD-10 Terpadu</span>
+                    </div>
+                    <div class="relative">
+                        <input type="text" id="diagnosis" name="diagnosis" x-model="icdQuery" @input.debounce.250ms="searchIcd()" @focus="if(icdSuggestions.length) icdOpen = true" required placeholder="Ketik kode ICD-10 atau nama diagnosis (cth: I10, Hipertensi, Tipes, Gastritis)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <div x-show="icdLoading" class="absolute right-3 top-2.5">
+                            <svg class="animate-spin h-4 w-4 text-teal-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Suggestions -->
+                    <div x-show="icdOpen && icdSuggestions.length > 0" @click.away="icdOpen = false" x-cloak class="absolute z-30 left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100">
+                        <template x-for="item in icdSuggestions" :key="item.code">
+                            <button type="button" @click="selectIcd(item)" class="w-full text-left p-3 hover:bg-teal-50 transition-colors flex items-center justify-between group">
+                                <div>
+                                    <span class="font-mono font-bold text-teal-700 text-xs px-2 py-0.5 rounded bg-teal-50 border border-teal-200" x-text="'[' + item.code + ']'"></span>
+                                    <span class="font-bold text-slate-800 text-xs ml-1.5" x-text="item.indo"></span>
+                                    <div class="text-[10px] text-slate-400 mt-0.5 italic" x-text="item.name"></div>
+                                </div>
+                                <span class="text-[10px] font-semibold text-slate-400 group-hover:text-teal-600 uppercase" x-text="item.category"></span>
+                            </button>
+                        </template>
+                    </div>
                 </div>
 
                 <div>
@@ -314,6 +336,36 @@ function consultationWorkstation(medicinesList) {
         showHistory: false,
         medicines: medicinesList,
         prescriptions: [],
+        icdQuery: '{{ old('diagnosis', '') }}',
+        icdSuggestions: [],
+        icdOpen: false,
+        icdLoading: false,
+
+        async searchIcd() {
+            if (!this.icdQuery || this.icdQuery.length < 2) {
+                this.icdSuggestions = [];
+                this.icdOpen = false;
+                return;
+            }
+            this.icdLoading = true;
+            try {
+                const res = await fetch('/api/icd10/search?q=' + encodeURIComponent(this.icdQuery));
+                if (res.ok) {
+                    this.icdSuggestions = await res.json();
+                    this.icdOpen = this.icdSuggestions.length > 0;
+                }
+            } catch (e) {
+                console.error(e);
+            } finally {
+                this.icdLoading = false;
+            }
+        },
+
+        selectIcd(item) {
+            this.icdQuery = '[' + item.code + '] ' + item.indo;
+            this.icdOpen = false;
+            this.icdSuggestions = [];
+        },
 
         addPrescription() {
             this.prescriptions.push({

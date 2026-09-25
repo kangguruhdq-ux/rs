@@ -73,22 +73,12 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($doctors as $doctor)
-                    @php
-                        $doctorImgMap = [
-                            1 => 'doctor-1.jpg',
-                            2 => 'doctor-2.jpg',
-                            3 => 'doctor-3.jpg',
-                            4 => 'doctor-4.jpg',
-                            5 => 'doctor-5.jpg',
-                        ];
-                        $docImg = $doctorImgMap[$doctor->id] ?? ('doctor-' . (($doctor->id % 5) + 1) . '.jpg');
-                    @endphp
                     <div class="interactive-card bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between overflow-hidden">
                         <div class="p-6">
                             <!-- Avatar / Header -->
                             <div class="flex items-start gap-4 mb-4">
                                 <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-200 border border-slate-300 shadow-2xs shrink-0">
-                                    <img src="{{ asset('images/' . $docImg) }}" alt="{{ $doctor->full_name }}" class="w-full h-full object-cover object-top">
+                                    <img src="{{ $doctor->photo_url }}" alt="{{ $doctor->full_name }}" class="w-full h-full object-cover object-top">
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 mb-1">

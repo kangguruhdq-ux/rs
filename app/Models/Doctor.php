@@ -71,6 +71,27 @@ class Doctor extends Model
         return $query->where('status', 'ACTIVE');
     }
 
+    public function getPhotoUrlAttribute(): string
+    {
+        if ($this->photo) {
+            if (str_starts_with($this->photo, 'http://') || str_starts_with($this->photo, 'https://')) {
+                return $this->photo;
+            }
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($this->photo) || file_exists(public_path('storage/' . $this->photo))) {
+                return asset('storage/' . $this->photo);
+            }
+            if (file_exists(public_path('images/' . $this->photo))) {
+                return asset('images/' . $this->photo);
+            }
+            if (file_exists(public_path($this->photo))) {
+                return asset($this->photo);
+            }
+            return asset('storage/' . $this->photo);
+        }
+        $fallback = (($this->id ?? 1) % 5) ?: 5;
+        return asset("images/doctor-{$fallback}.jpg");
+    }
+
     public static function generateDoctorNumber(): string
     {
         $prefix = 'DOC-';

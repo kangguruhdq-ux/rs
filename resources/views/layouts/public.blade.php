@@ -51,11 +51,15 @@
                 {{-- Brand Identity --}}
                 <div class="flex items-center gap-3">
                     <a href="{{ route('home') }}" class="flex items-center gap-3 focus:outline-hidden focus:ring-2 focus:ring-teal-600 rounded-md">
-                        <div class="w-10 h-10 rounded-lg bg-teal-700 text-white flex items-center justify-center font-bold text-xl shadow-xs">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
-                            </svg>
-                        </div>
+                        @if(\App\Models\Setting::getLogoUrl())
+                            <img src="{{ \App\Models\Setting::getLogoUrl() }}" alt="{{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}" class="w-10 h-10 object-contain rounded-lg">
+                        @else
+                            <div class="w-10 h-10 rounded-lg bg-teal-700 text-white flex items-center justify-center font-bold text-xl shadow-xs">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
+                                </svg>
+                            </div>
+                        @endif
                         <div>
                             <span class="text-lg font-bold text-slate-900 tracking-tight block leading-tight">
                                 {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}
@@ -74,6 +78,10 @@
                     <a href="{{ route('services.index') }}" class="px-3 py-2 rounded-md hover:bg-slate-100 {{ request()->routeIs('services.*') ? 'text-teal-700 font-semibold' : '' }}">Layanan</a>
                     <a href="{{ route('facilities.index') }}" class="px-3 py-2 rounded-md hover:bg-slate-100 {{ request()->routeIs('facilities.*') ? 'text-teal-700 font-semibold' : '' }}">Fasilitas</a>
                     <a href="{{ route('articles.index') }}" class="px-3 py-2 rounded-md hover:bg-slate-100 {{ request()->routeIs('articles.*') ? 'text-teal-700 font-semibold' : '' }}">Artikel Sehat</a>
+                    <a href="{{ url('/display/queues') }}" target="_blank" class="px-3 py-2 rounded-md hover:bg-slate-100 text-teal-700 font-semibold inline-flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Antrean TV
+                    </a>
                     <a href="{{ route('contact') }}" class="px-3 py-2 rounded-md hover:bg-slate-100 {{ request()->routeIs('contact') ? 'text-teal-700 font-semibold' : '' }}">Kontak</a>
                 </nav>
 

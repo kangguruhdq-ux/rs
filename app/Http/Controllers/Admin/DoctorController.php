@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -51,9 +52,15 @@ class DoctorController extends Controller
             'education' => ['nullable', 'string', 'max:255'],
             'biography' => ['nullable', 'string'],
             'status' => ['required', 'in:ACTIVE,INACTIVE,ON_LEAVE'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ]);
 
-        DB::transaction(function () use ($validated) {
+        $photoPath = null;
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('doctors', 'public');
+        }
+
+        DB::transaction(function () use ($validated, $photoPath) {
             $user = User::create([
                 'name' => $validated['name'],
                 'username' => $validated['username'],
@@ -75,13 +82,14 @@ class DoctorController extends Controller
                 'license_number' => $validated['license_number'],
                 'education' => $validated['education'] ?? null,
                 'biography' => $validated['biography'] ?? null,
+                'photo' => $photoPath,
                 'status' => $validated['status'],
             ]);
 
             AuditLog::record('DOCTOR_CREATED', $doctor, null, ['name' => $doctor->full_name], Auth::id());
         });
 
-        return redirect()->route('admin.doctors.index')->with('success', 'Data dokter dan akun login berhasil dibuat.');
+        return redirect()->route('admin.doctors.index')->with('success', 'Data dokter dan foto profil berhasil disimpan.');
     }
 
     public function edit(Doctor $doctor): View
@@ -105,9 +113,23 @@ class DoctorController extends Controller
             'biography' => ['nullable', 'string'],
             'status' => ['required', 'in:ACTIVE,INACTIVE,ON_LEAVE'],
             'password' => ['nullable', 'string', 'min:8'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ]);
 
-        DB::transaction(function () use ($validated, $doctor) {
+        $photoPath = $doctor->photo;
+        if ($request->hasFile('photo')) {
+            if ($doctor->photo && Storage::disk('public')->exists($doctor->photo)) {
+                Storage::disk('public')->delete($doctor->photo);
+            }
+            $photoPath = $request->file('photo')->store('doctors', 'public');
+        } elseif ($request->boolean('remove_photo')) {
+            if ($doctor->photo && Storage::disk('public')->exists($doctor->photo)) {
+                Storage::disk('public')->delete($doctor->photo);
+            }
+            $photoPath = null;
+        }
+
+        DB::transaction(function () use ($validated, $doctor, $photoPath) {
             $userUpdates = [
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -127,6 +149,7 @@ class DoctorController extends Controller
                 'license_number' => $validated['license_number'],
                 'education' => $validated['education'] ?? null,
                 'biography' => $validated['biography'] ?? null,
+                'photo' => $photoPath,
                 'status' => $validated['status'],
             ]);
 
