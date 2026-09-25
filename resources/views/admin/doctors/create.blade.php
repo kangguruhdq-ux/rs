@@ -53,7 +53,7 @@
                         <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                             Email Resmi <span class="text-red-500">*</span>
                         </label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="dr.budi@skagatahospital.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="dr.budi@neoshospital.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
                     </div>
 
                     <div>

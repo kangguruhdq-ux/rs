@@ -43,7 +43,7 @@ class PatientIsolationTest extends TestCase
         $docUser = User::create([
             'name' => 'dr. Budi Santoso, Sp.PD',
             'username' => 'dr_budi',
-            'email' => 'dr.budi@skagata.id',
+            'email' => 'dr.budi@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_DOCTOR,
         ]);

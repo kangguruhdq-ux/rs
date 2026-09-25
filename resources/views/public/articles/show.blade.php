@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $article->title . ' - ' . \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL'))
+@section('title', $article->title . ' - ' . \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL'))
 
 @section('content')
 <div class="py-12 bg-slate-50 min-h-screen">
@@ -50,7 +50,7 @@
                     </div>
 
                     <div class="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between">
-                        <a href="{{ route('public.articles') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800">
+                        <a href="{{ route('articles.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800">
                             &larr; Kembali ke Indeks Artikel
                         </a>
                         <span class="text-xs text-slate-400">
@@ -69,7 +69,7 @@
                     <p class="text-xs text-slate-300 leading-relaxed mb-4">
                         Jangan menunggu hingga gejala memburuk. Jadwalkan konsultasi dengan dokter spesialis kami hari ini.
                     </p>
-                    <a href="{{ route('public.doctors') }}" class="w-full block text-center py-2.5 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-colors">
+                    <a href="{{ route('doctors.index') }}" class="w-full block text-center py-2.5 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-colors">
                         Buat Janji Temu Dokter
                     </a>
                 </div>
@@ -80,7 +80,7 @@
                     <div class="space-y-4">
                         @forelse($recentArticles as $recent)
                             <div class="flex flex-col gap-1 pb-3 border-b border-slate-100 last:border-b-0 last:pb-0">
-                                <a href="{{ route('public.articles.show', $recent->slug) }}" class="text-sm font-semibold text-slate-800 hover:text-teal-600 transition-colors line-clamp-2">
+                                <a href="{{ route('articles.show', $recent->slug) }}" class="text-sm font-semibold text-slate-800 hover:text-teal-600 transition-colors line-clamp-2">
                                     {{ $recent->title }}
                                 </a>
                                 <span class="text-[11px] text-slate-400">

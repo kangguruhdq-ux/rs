@@ -46,7 +46,7 @@
                         <label for="hospital_name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                             Nama Rumah Sakit <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" id="hospital_name" name="hospital_name" value="{{ old('hospital_name', $settings['hospital_name'] ?? 'SKAGATA HOSPITAL') }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="text" id="hospital_name" name="hospital_name" value="{{ old('hospital_name', $settings['hospital_name'] ?? 'NEOS HOSPITAL') }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
                     </div>
 
                     <div>
@@ -108,7 +108,7 @@
                         <label for="hospital_email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                             Email Resmi <span class="text-red-500">*</span>
                         </label>
-                        <input type="email" id="hospital_email" name="hospital_email" value="{{ old('hospital_email', $settings['hospital_email'] ?? 'info@skagatahospital.com') }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="email" id="hospital_email" name="hospital_email" value="{{ old('hospital_email', $settings['hospital_email'] ?? 'info@neoshospital.com') }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
                     </div>
 
                     <div>

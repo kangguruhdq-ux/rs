@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Layanan Medis & Tarif Transparan - ' . \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL'))
+@section('title', 'Layanan Medis & Tarif Transparan - ' . \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL'))
 
 @section('content')
 <!-- Header -->
@@ -59,7 +59,7 @@
                                 Rp {{ number_format($service->base_price, 0, ',', '.') }}
                             </span>
                         </div>
-                        <a href="{{ route('public.contact') }}" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+                        <a href="{{ route('contact') }}" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
                             Informasi Layanan
                         </a>
                     </div>

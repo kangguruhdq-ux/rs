@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Poliklinik & Spesialisasi - ' . \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL'))
+@section('title', 'Poliklinik & Spesialisasi - ' . \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL'))
 
 @section('content')
 <!-- Header -->
@@ -79,7 +79,7 @@
 
                     <div class="p-6 pt-0 mt-4 border-t border-slate-100">
                         <div class="flex items-center gap-3 pt-4">
-                            <a href="{{ route('public.doctors', ['clinic_id' => $clinic->id]) }}" class="flex-1 text-center px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors">
+                            <a href="{{ route('doctors.index', ['clinic_id' => $clinic->id]) }}" class="flex-1 text-center px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors">
                                 Lihat Dokter
                             </a>
                             <a href="{{ route('patient.appointments.create', ['clinic_id' => $clinic->id]) }}" class="flex-1 text-center px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-colors">

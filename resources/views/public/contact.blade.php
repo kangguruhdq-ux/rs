@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Kontak & Lokasi - ' . \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL'))
+@section('title', 'Kontak & Lokasi - ' . \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL'))
 
 @section('content')
 <!-- Header -->
@@ -57,7 +57,7 @@
                         <div>
                             <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Email Resmi</span>
                             <p class="text-teal-600 font-medium">
-                                {{ \App\Models\Setting::get('hospital_email', 'info@skagatahospital.com') }}
+                                {{ \App\Models\Setting::get('hospital_email', 'info@neoshospital.com') }}
                             </p>
                         </div>
 
@@ -113,7 +113,7 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('public.contact.submit') }}" class="space-y-5">
+                    <form method="POST" action="{{ route('contact.submit') }}" class="space-y-5">
                         @csrf
 
                         <!-- Honeypot anti-spam field -->

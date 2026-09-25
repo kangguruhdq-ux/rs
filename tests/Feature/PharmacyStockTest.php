@@ -37,7 +37,7 @@ class PharmacyStockTest extends TestCase
         $this->pharmacist = User::create([
             'name' => 'Apoteker Rina, S.Farm',
             'username' => 'apt_rina',
-            'email' => 'rina@skagata.id',
+            'email' => 'rina@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_PHARMACY,
         ]);
@@ -54,7 +54,7 @@ class PharmacyStockTest extends TestCase
         $this->doctorUser = User::create([
             'name' => 'dr. Anton',
             'username' => 'dr_anton',
-            'email' => 'anton@skagata.id',
+            'email' => 'anton@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_DOCTOR,
         ]);

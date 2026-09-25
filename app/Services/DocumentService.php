@@ -19,7 +19,7 @@ class DocumentService
      */
     public function generateAppointmentConfirmationPdf(Appointment $appointment): Document
     {
-        $hospitalName = Setting::get('hospital_name', 'SKAGATA HOSPITAL');
+        $hospitalName = Setting::get('hospital_name', 'NEOS HOSPITAL');
         $hospitalAddress = Setting::get('hospital_address', 'Jl. Merdeka Sehat No. 128, Jakarta');
         $hospitalPhone = Setting::get('hospital_phone', '(021) 555-0199');
 
@@ -78,7 +78,7 @@ class DocumentService
      */
     public function generateInvoicePdf(Invoice $invoice): Document
     {
-        $hospitalName = Setting::get('hospital_name', 'SKAGATA HOSPITAL');
+        $hospitalName = Setting::get('hospital_name', 'NEOS HOSPITAL');
         $hospitalAddress = Setting::get('hospital_address', 'Jl. Merdeka Sehat No. 128, Jakarta');
         $hospitalPhone = Setting::get('hospital_phone', '(021) 555-0199');
 

@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Fasilitas & Penunjang Medis - ' . \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL'))
+@section('title', 'Fasilitas & Penunjang Medis - ' . \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL'))
 
 @section('content')
 <!-- Header -->
@@ -24,46 +24,71 @@
 <div class="py-12 bg-slate-50 min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @forelse($facilities as $facility)
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
+            @forelse($facilities as $index => $facility)
+                @php
+                    $codeLower = strtolower($facility->code ?? '');
+                    $catLower = strtolower($facility->category ?? '');
+                    $nameLower = strtolower($facility->name ?? '');
+
+                    if (str_contains($nameLower, 'igd') || str_contains($catLower, 'darurat') || str_contains($codeLower, 'igd')) {
+                        $facilityImg = 'facility-emergency.jpg';
+                    } elseif (str_contains($nameLower, 'lab') || str_contains($catLower, 'laborat')) {
+                        $facilityImg = 'facility-lab.jpg';
+                    } elseif (str_contains($nameLower, 'farmasi') || str_contains($catLower, 'farmasi')) {
+                        $facilityImg = 'facility-pharmacy.jpg';
+                    } elseif (str_contains($nameLower, 'radiologi') || str_contains($catLower, 'radiologi') || str_contains($nameLower, 'ct')) {
+                        $facilityImg = 'facility-radiology.jpg';
+                    } elseif (str_contains($nameLower, 'vvip') || str_contains($nameLower, 'vip') || str_contains($nameLower, 'kamar')) {
+                        $facilityImg = 'facility-bed.jpg';
+                    } else {
+                        $facilityImg = ($index % 2 === 0) ? 'facility-ward.jpg' : 'facility-bed.jpg';
+                    }
+                @endphp
+                <div class="interactive-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col justify-between">
                     <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700">
+                        {{-- Facility Image --}}
+                        <div class="h-48 w-full overflow-hidden bg-slate-100 relative group">
+                            <img src="{{ asset('images/' . $facilityImg) }}" alt="{{ $facility->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <span class="absolute top-3 left-3 font-mono text-[10px] font-bold px-2.5 py-1 rounded-md bg-slate-900/80 text-white backdrop-blur-xs">
                                 {{ $facility->code }}
                             </span>
-                            <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                {{ $facility->floor_location ?? 'Gedung Medis' }}
+                            <span class="absolute top-3 right-3 text-[10px] font-bold px-2 py-1 rounded-md bg-teal-600/90 text-white backdrop-blur-xs">
+                                {{ $facility->category ?? 'Fasilitas' }}
                             </span>
                         </div>
 
-                        <div class="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/60 mb-2">
-                            {{ $facility->category ?? 'Fasilitas' }}
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                    {{ $facility->floor_location ?? 'Gedung Medis' }}
+                                </span>
+                            </div>
+
+                            <h2 class="text-lg font-bold text-slate-900 mb-2">
+                                {{ $facility->name }}
+                            </h2>
+
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                {{ $facility->description }}
+                            </p>
                         </div>
-
-                        <h2 class="text-xl font-bold text-slate-900 mb-2">
-                            {{ $facility->name }}
-                        </h2>
-
-                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                            {{ $facility->description }}
-                        </p>
                     </div>
 
-                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <div class="p-6 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                         @if($facility->capacity)
                             <span>Kapasitas: <strong class="text-slate-800">{{ $facility->capacity }} Unit/Bed</strong></span>
                         @else
                             <span>Kapasitas: <strong class="text-slate-800">Tersedia</strong></span>
                         @endif
-                        <span class="inline-flex items-center gap-1 text-emerald-600 font-semibold">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Siap Layanan
+                        <span class="inline-flex items-center gap-1.5 text-emerald-600 font-semibold text-xs">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Siap Layanan
                         </span>
                     </div>
                 </div>
             @empty
                 <div class="col-span-3 text-center py-16 bg-white rounded-2xl border border-slate-200">
-                    <p class="text-slate-500">Belum ada data fasilitas yang ditambahkan.</p>
+                    <p class="text-slate-500">Belum ada fasilitas yang terdaftar saat ini.</p>
                 </div>
             @endforelse
         </div>

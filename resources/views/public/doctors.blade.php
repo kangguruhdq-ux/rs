@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Dokter Spesialis & Jadwal Praktik - ' . \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL'))
+@section('title', 'Dokter Spesialis & Jadwal Praktik - ' . \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL'))
 
 @section('content')
 <!-- Header -->
@@ -23,7 +23,7 @@
 <!-- Search & Filter Bar -->
 <div class="bg-white border-b border-slate-200 py-6 sticky top-16 z-20 shadow-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <form method="GET" action="{{ route('public.doctors') }}" class="flex flex-col sm:flex-row gap-4">
+        <form method="GET" action="{{ route('doctors.index') }}" class="flex flex-col sm:flex-row gap-4">
             <div class="flex-1 relative">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -47,7 +47,7 @@
                     Filter
                 </button>
                 @if(request('search') || request('clinic_id'))
-                    <a href="{{ route('public.doctors') }}" class="px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-600 text-sm font-medium transition-colors shrink-0">
+                    <a href="{{ route('doctors.index') }}" class="px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-600 text-sm font-medium transition-colors shrink-0">
                         Reset
                     </a>
                 @endif
@@ -66,28 +66,38 @@
                 </div>
                 <h3 class="text-base font-bold text-slate-900 mb-1">Dokter Tidak Ditemukan</h3>
                 <p class="text-sm text-slate-500 mb-6">Tidak ada dokter yang cocok dengan kriteria pencarian Anda.</p>
-                <a href="{{ route('public.doctors') }}" class="inline-block px-4 py-2 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200">
+                <a href="{{ route('doctors.index') }}" class="inline-block px-4 py-2 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200">
                     Tampilkan Semua Dokter
                 </a>
             </div>
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($doctors as $doctor)
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-teal-500/50 hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
+                    @php
+                        $doctorImgMap = [
+                            1 => 'doctor-1.jpg',
+                            2 => 'doctor-2.jpg',
+                            3 => 'doctor-3.jpg',
+                            4 => 'doctor-4.jpg',
+                            5 => 'doctor-5.jpg',
+                        ];
+                        $docImg = $doctorImgMap[$doctor->id] ?? ('doctor-' . (($doctor->id % 5) + 1) . '.jpg');
+                    @endphp
+                    <div class="interactive-card bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between overflow-hidden">
                         <div class="p-6">
                             <!-- Avatar / Header -->
                             <div class="flex items-start gap-4 mb-4">
-                                <div class="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-100 text-teal-700 flex items-center justify-center font-bold text-lg shrink-0">
-                                    {{ mb_substr($doctor->full_name, 0, 2) }}
+                                <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-200 border border-slate-300 shadow-2xs shrink-0">
+                                    <img src="{{ asset('images/' . $docImg) }}" alt="{{ $doctor->full_name }}" class="w-full h-full object-cover object-top">
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 mb-1">
+                                    <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 mb-1">
                                         {{ $doctor->clinic->name ?? 'Poliklinik' }}
                                     </span>
                                     <h3 class="text-base font-bold text-slate-900 leading-snug truncate" title="{{ $doctor->full_name }}">
                                         {{ $doctor->full_name }}
                                     </h3>
-                                    <p class="text-xs text-teal-600 font-medium truncate">{{ $doctor->specialization }}</p>
+                                    <p class="text-xs text-teal-600 font-semibold truncate">{{ $doctor->specialization }}</p>
                                 </div>
                             </div>
 

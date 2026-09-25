@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Portal') - {{ \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL') }}</title>
+    <title>@yield('title', 'Portal') - {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,7 @@
                         </div>
                         <div>
                             <span class="text-sm font-bold text-white tracking-tight block">
-                                {{ \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL') }}
+                                {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}
                             </span>
                             <span class="text-[10px] text-teal-400 font-medium block">
                                 Portal {{ auth()->user()->role }}
@@ -318,7 +318,7 @@
             @endif
 
             {{-- Main Page Content --}}
-            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto page-entrance">
                 @yield('content')
             </main>
         </div>

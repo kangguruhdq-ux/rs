@@ -1,4 +1,4 @@
-# SKAGATA HOSPITAL — Hospital Information & Patient Management System
+# NEOS HOSPITAL — Hospital Information & Patient Management System
 
 > **Sistem Informasi Manajemen Rumah Sakit & Portal Pasien Terpadu Full-Stack**  
 > Dibangun dengan arsitektur tangguh berbasis **Laravel 12**, **MySQL**, **Blade**, **Tailwind CSS v4**, dan **Alpine.js**.
@@ -7,7 +7,7 @@
 
 ## 1. Ikhtisar & Arsitektur Sistem
 
-**SKAGATA HOSPITAL** adalah sistem manajemen rumah sakit skala produksi yang menghubungkan seluruh siklus operasional fasilitas kesehatan secara *end-to-end* tanpa *mockup* dan tanpa *placeholder data*:
+**NEOS HOSPITAL** adalah sistem manajemen rumah sakit skala produksi yang menghubungkan seluruh siklus operasional fasilitas kesehatan secara *end-to-end* tanpa *mockup* dan tanpa *placeholder data*:
 
 ```
 DATABASE ➔ MODEL ➔ MIGRATION ➔ RELATIONSHIP ➔ POLICY ➔ FORM REQUEST ➔ SERVICE ➔ CONTROLLER ➔ ROUTE ➔ BLADE ➔ ALPINE.JS ➔ AUTOMATED TESTS
@@ -31,18 +31,18 @@ Semua akun di bawah telah tersedia di basis data melalui `php artisan db:seed`.
 
 | Role / Peran | Nama | Username | Email | Modul Akses Utama |
 | :--- | :--- | :--- | :--- | :--- |
-| **SUPER_ADMIN** | Super Administrator SKAGATA | `superadmin` | `superadmin@skagata.id` | Konfigurasi Sistem, Audit Trail, Backup DB, Telemetri Kesehatan |
-| **ADMIN** | Administrator Rumah Sakit | `admin` | `admin@skagata.id` | Manajemen Master Data, Poliklinik, Dokter, Billing, Laporan |
-| **DOCTOR** | dr. Budi Santoso, Sp.PD | `dr_budi` | `dr.budi@skagata.id` | Workstation Dokter, Konsultasi SOAP, E-Resep, Order Laboratorium |
-| **DOCTOR** | dr. Siti Rahmawati, Sp.A | `dr_siti` | `dr.siti@skagata.id` | Poliklinik Anak, Rekam Medis Pasien Anak |
-| **DOCTOR** | dr. Andi Wijaya, Sp.B | `dr_andi` | `dr.andi@skagata.id` | Poliklinik Bedah, Riwayat Tindakan Operasi |
-| **DOCTOR** | dr. Maya Putri, Sp.OG | `dr_maya` | `dr.maya@skagata.id` | Poliklinik Kandungan & Kebidanan |
-| **DOCTOR** | dr. Ahmad Hidayat, Sp.JP | `dr_ahmad` | `dr.ahmad@skagata.id` | Poliklinik Jantung & Pembuluh Darah |
-| **NURSE** | Ns. Ratna Dewi, S.Kep | `nurse_ratna` | `nurse.ratna@skagata.id` | Manajemen Rawat Inap, Bed Map, Admisi Pasien, Discharge |
-| **NURSE** | Ns. Dedi Kurniawan, S.Kep | `nurse_dedi` | `nurse.dedi@skagata.id` | Bangsal & Pengawasan Kamar Pasien |
-| **REGISTRATION**| Resepsionis Citra Lestari | `staff_reg1` | `reg.citra@skagata.id` | Monitor Antrean Poliklinik, Panggilan Loket, Check-In Pasien |
-| **PHARMACY** | Apt. Rina Anggraini, S.Farm | `pharm_rina` | `pharm.rina@skagata.id` | Antrean Resep, Verifikasi Obat, Penyerahan & Kartu Stok |
-| **LABORATORY** | Analis Farhan Nugraha, A.Md.AK| `lab_farhan` | `lab.farhan@skagata.id` | Pengambilan Sampel, Input Hasil Pemeriksaan Lab, Validasi |
+| **SUPER_ADMIN** | Super Administrator NEOS | `superadmin` | `superadmin@NEOS.id` | Konfigurasi Sistem, Audit Trail, Backup DB, Telemetri Kesehatan |
+| **ADMIN** | Administrator Rumah Sakit | `admin` | `admin@NEOS.id` | Manajemen Master Data, Poliklinik, Dokter, Billing, Laporan |
+| **DOCTOR** | dr. Budi Santoso, Sp.PD | `dr_budi` | `dr.budi@NEOS.id` | Workstation Dokter, Konsultasi SOAP, E-Resep, Order Laboratorium |
+| **DOCTOR** | dr. Siti Rahmawati, Sp.A | `dr_siti` | `dr.siti@NEOS.id` | Poliklinik Anak, Rekam Medis Pasien Anak |
+| **DOCTOR** | dr. Andi Wijaya, Sp.B | `dr_andi` | `dr.andi@NEOS.id` | Poliklinik Bedah, Riwayat Tindakan Operasi |
+| **DOCTOR** | dr. Maya Putri, Sp.OG | `dr_maya` | `dr.maya@NEOS.id` | Poliklinik Kandungan & Kebidanan |
+| **DOCTOR** | dr. Ahmad Hidayat, Sp.JP | `dr_ahmad` | `dr.ahmad@NEOS.id` | Poliklinik Jantung & Pembuluh Darah |
+| **NURSE** | Ns. Ratna Dewi, S.Kep | `nurse_ratna` | `nurse.ratna@NEOS.id` | Manajemen Rawat Inap, Bed Map, Admisi Pasien, Discharge |
+| **NURSE** | Ns. Dedi Kurniawan, S.Kep | `nurse_dedi` | `nurse.dedi@NEOS.id` | Bangsal & Pengawasan Kamar Pasien |
+| **REGISTRATION**| Resepsionis Citra Lestari | `staff_reg1` | `reg.citra@NEOS.id` | Monitor Antrean Poliklinik, Panggilan Loket, Check-In Pasien |
+| **PHARMACY** | Apt. Rina Anggraini, S.Farm | `pharm_rina` | `pharm.rina@NEOS.id` | Antrean Resep, Verifikasi Obat, Penyerahan & Kartu Stok |
+| **LABORATORY** | Analis Farhan Nugraha, A.Md.AK| `lab_farhan` | `lab.farhan@NEOS.id` | Pengambilan Sampel, Input Hasil Pemeriksaan Lab, Validasi |
 | **PATIENT** | Joko Susilo (Pasien Terdaftar)| `pasien_joko` | `pasien.joko@example.com` | Booking Janji Temu, Riwayat Medis, Resep, Invoice & QRIS |
 | **PATIENT** | Maria Ulfah (Pasien Terdaftar)| `pasien_maria`| `pasien.maria@example.com`| Reservasi Poli, Unduh Surat Konfirmasi & Pembayaran |
 
@@ -115,7 +115,7 @@ Semua akun di bawah telah tersedia di basis data melalui `php artisan db:seed`.
 3. **Konfigurasi Environment:**
    Pastikan file `.env` telah disesuaikan dengan koneksi basis data MySQL:
    ```env
-   APP_NAME="SKAGATA HOSPITAL"
+   APP_NAME="NEOS HOSPITAL"
    APP_ENV=local
    APP_KEY=base64:...
    APP_DEBUG=true
@@ -262,5 +262,5 @@ d:\project\web-rumahsakit\
 
 ## 7. Lisensi
 
-Dikembangkan secara khusus untuk **SKAGATA HOSPITAL** dengan standar rekayasa perangkat lunak enterprise.  
-Hak Cipta &copy; 2026 SKAGATA HOSPITAL. Seluruh hak cipta dilindungi undang-undang.
+Dikembangkan secara khusus untuk **NEOS HOSPITAL** dengan standar rekayasa perangkat lunak enterprise.  
+Hak Cipta &copy; 2026 NEOS HOSPITAL. Seluruh hak cipta dilindungi undang-undang.

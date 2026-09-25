@@ -30,7 +30,7 @@ class BackupTest extends TestCase
         $this->superAdmin = User::create([
             'name' => 'Super Administrator',
             'username' => 'superadmin_test',
-            'email' => 'superadmin@skagata.id',
+            'email' => 'superadmin@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_SUPER_ADMIN,
         ]);
@@ -38,7 +38,7 @@ class BackupTest extends TestCase
         $this->admin = User::create([
             'name' => 'General Admin',
             'username' => 'admin_test',
-            'email' => 'admin@skagata.id',
+            'email' => 'admin@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_ADMIN,
         ]);
@@ -46,7 +46,7 @@ class BackupTest extends TestCase
         $this->patient = User::create([
             'name' => 'Patient Test',
             'username' => 'patient_test',
-            'email' => 'patient@skagata.id',
+            'email' => 'patient@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_PATIENT,
         ]);

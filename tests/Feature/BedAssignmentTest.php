@@ -39,7 +39,7 @@ class BedAssignmentTest extends TestCase
         $this->nurse = User::create([
             'name' => 'Perawat Siti, S.Kep',
             'username' => 'nurse_siti',
-            'email' => 'siti@skagata.id',
+            'email' => 'siti@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_NURSE,
         ]);
@@ -56,7 +56,7 @@ class BedAssignmentTest extends TestCase
         $this->doctorUser = User::create([
             'name' => 'dr. Budi Santoso, Sp.PD',
             'username' => 'dr_budi',
-            'email' => 'dr.budi@skagata.id',
+            'email' => 'dr.budi@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_DOCTOR,
         ]);

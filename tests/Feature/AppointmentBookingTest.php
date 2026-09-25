@@ -39,7 +39,7 @@ class AppointmentBookingTest extends TestCase
         $docUser = User::create([
             'name' => 'dr. Sarah Wijaya',
             'username' => 'dr_sarah',
-            'email' => 'dr.sarah@skagata.id',
+            'email' => 'dr.sarah@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_DOCTOR,
         ]);

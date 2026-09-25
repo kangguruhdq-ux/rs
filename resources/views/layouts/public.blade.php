@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Pelayanan Kesehatan Terpercaya') - {{ \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL') }}</title>
+    <title>@yield('title', 'Pelayanan Kesehatan Terpercaya') - {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +58,7 @@
                         </div>
                         <div>
                             <span class="text-lg font-bold text-slate-900 tracking-tight block leading-tight">
-                                {{ \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL') }}
+                                {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}
                             </span>
                             <span class="text-[11px] text-teal-800 font-medium block">Pusat Layanan Medis Modern</span>
                         </div>
@@ -191,7 +191,7 @@
     @endif
 
     {{-- Main Content --}}
-    <main class="flex-1">
+    <main class="flex-1 page-entrance">
         @yield('content')
     </main>
 
@@ -206,7 +206,7 @@
                             +
                         </div>
                         <span class="text-lg font-bold text-white tracking-tight">
-                            {{ \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL') }}
+                            {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}
                         </span>
                     </div>
                     <p class="text-xs text-slate-400 leading-relaxed">
@@ -253,7 +253,7 @@
                     <div class="text-xs space-y-1">
                         <div>Call Center: <strong class="text-white">{{ \App\Models\Setting::get('hospital_phone', '(021) 555-0199') }}</strong></div>
                         <div>WhatsApp: <strong class="text-white">{{ \App\Models\Setting::get('hospital_whatsapp', '+6281234567890') }}</strong></div>
-                        <div>Email: <strong class="text-white">{{ \App\Models\Setting::get('hospital_email', 'info@skagata.hospital') }}</strong></div>
+                        <div>Email: <strong class="text-white">{{ \App\Models\Setting::get('hospital_email', 'info@neoshospital.com') }}</strong></div>
                     </div>
                     <div class="pt-2">
                         <a href="{{ route('emergency') }}" class="inline-block px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-semibold">
@@ -265,7 +265,7 @@
 
             <div class="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
                 <div>
-                    &copy; {{ date('Y') }} {{ \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL') }}. Seluruh hak cipta dilindungi undang-undang.
+                    &copy; {{ date('Y') }} {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}. Seluruh hak cipta dilindungi undang-undang.
                 </div>
                 <div class="flex gap-6">
                     <a href="{{ route('about') }}" class="hover:text-slate-400">Privasi & Kerahasiaan Medis</a>

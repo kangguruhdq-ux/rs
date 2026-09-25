@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Verifikasi Dokumen Medis Resmi - ' . \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL'))
+@section('title', 'Verifikasi Dokumen Medis Resmi - ' . \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL'))
 
 @section('content')
 <div class="py-16 bg-slate-50 min-h-[80vh] flex items-center justify-center">
@@ -82,7 +82,7 @@
                 </div>
 
                 <div class="p-6 bg-slate-50 border-t border-slate-100 text-center">
-                    <a href="{{ route('public.home') }}" class="text-xs font-semibold text-teal-700 hover:text-teal-800">
+                    <a href="{{ route('home') }}" class="text-xs font-semibold text-teal-700 hover:text-teal-800">
                         &larr; Kembali ke Beranda Rumah Sakit
                     </a>
                 </div>
@@ -95,13 +95,13 @@
                 </div>
                 <h1 class="text-xl font-extrabold text-slate-900 mb-2">DOKUMEN TIDAK DITEMUKAN</h1>
                 <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                    Kode dokumen <span class="font-mono font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">{{ $documentCode }}</span> tidak tercatat dalam arsip sistem verifikasi resmi {{ \App\Models\Setting::get('hospital_name', 'SKAGATA HOSPITAL') }}.
+                    Kode dokumen <span class="font-mono font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">{{ $documentCode }}</span> tidak tercatat dalam arsip sistem verifikasi resmi {{ \App\Models\Setting::get('hospital_name', 'NEOS HOSPITAL') }}.
                 </p>
                 <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs text-left mb-6">
                     <strong class="font-bold block mb-1">Perhatian Keamanan:</strong>
                     Waspadalah terhadap pemalsuan dokumen surat sakit, hasil lab, atau kuitansi pembayaran. Pastikan Anda hanya menerima dokumen resmi langsung dari petugas rumah sakit atau unduhan portal pasien.
                 </div>
-                <a href="{{ route('public.home') }}" class="inline-block px-5 py-2.5 rounded-lg bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition-colors">
+                <a href="{{ route('home') }}" class="inline-block px-5 py-2.5 rounded-lg bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition-colors">
                     Kembali ke Halaman Utama
                 </a>
             </div>

@@ -25,7 +25,7 @@ class BackupService
         $driver = DB::connection()->getDriverName();
         $tableCount = 0;
 
-        $sqlContent = "-- SKAGATA HOSPITAL DATABASE BACKUP\n";
+        $sqlContent = "-- NEOS HOSPITAL DATABASE BACKUP\n";
         $sqlContent .= "-- Generated at: " . now()->toIso8601String() . "\n";
         $sqlContent .= "-- Creator: {$creator->name} ({$creator->username})\n";
         $sqlContent .= "-- Backup Code: {$backupCode}\n\n";

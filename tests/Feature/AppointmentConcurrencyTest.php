@@ -46,7 +46,7 @@ class AppointmentConcurrencyTest extends TestCase
         $docUser = User::create([
             'name' => 'dr. Hendra Pratama, Sp.JP',
             'username' => 'dr_hendra',
-            'email' => 'dr.hendra@skagata.id',
+            'email' => 'dr.hendra@neoshospital.com',
             'password' => Hash::make('Password123!'),
             'role' => User::ROLE_DOCTOR,
         ]);

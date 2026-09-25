@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
     private function seedSettings(): void
     {
         $settings = [
-            ['hospital_name', 'SKAGATA HOSPITAL', 'branding', 'string'],
+            ['hospital_name', 'NEOS HOSPITAL', 'branding', 'string'],
             ['hospital_tagline', 'Pelayanan Kesehatan Terpercaya, Modern, dan Berkeadaban', 'branding', 'string'],
             ['hospital_description', 'Rumah sakit rujukan terpercaya dengan fasilitas medis modern dan tenaga kesehatan profesional berdedikasi tinggi.', 'branding', 'text'],
             ['hospital_logo', null, 'branding', 'image'],
@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
             ['hospital_address', 'Jl. Merdeka Sehat No. 128, Jakarta Pusat, DKI Jakarta 10110', 'contact', 'text'],
             ['hospital_phone', '(021) 555-0199', 'contact', 'string'],
             ['hospital_whatsapp', '+6281234567890', 'contact', 'string'],
-            ['hospital_email', 'info@skagata.hospital', 'contact', 'string'],
+            ['hospital_email', 'info@neoshospital.com', 'contact', 'string'],
             ['emergency_phone', '(021) 555-0119', 'emergency', 'string'],
             ['emergency_whatsapp', '+628119119119', 'emergency', 'string'],
             ['emergency_location_note', 'Gedung Gawat Darurat (IGD) - Akses Langsung Pintu Timur 24 Jam', 'emergency', 'text'],
@@ -390,7 +390,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'superadmin'],
             [
                 'name' => 'Super Administrator',
-                'email' => 'superadmin@skagata.hospital',
+                'email' => 'superadmin@neoshospital.com',
                 'password' => $defaultPassword,
                 'role' => User::ROLE_SUPER_ADMIN,
                 'phone' => '081100000001',
@@ -403,7 +403,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'admin'],
             [
                 'name' => 'Administrator Operasional',
-                'email' => 'admin@skagata.hospital',
+                'email' => 'admin@neoshospital.com',
                 'password' => $defaultPassword,
                 'role' => User::ROLE_ADMIN,
                 'phone' => '081100000002',
@@ -416,7 +416,7 @@ class DatabaseSeeder extends Seeder
             [
                 'username' => 'dr.hendra',
                 'name' => 'dr. Hendra Wijaya, Sp.PD',
-                'email' => 'hendra@skagata.hospital',
+                'email' => 'hendra@neoshospital.com',
                 'phone' => '081233344401',
                 'clinic_code' => 'INT',
                 'specialization' => 'Spesialis Penyakit Dalam',
@@ -434,7 +434,7 @@ class DatabaseSeeder extends Seeder
             [
                 'username' => 'dr.siti',
                 'name' => 'dr. Siti Rahma, Sp.A',
-                'email' => 'siti@skagata.hospital',
+                'email' => 'siti@neoshospital.com',
                 'phone' => '081233344402',
                 'clinic_code' => 'ANA',
                 'specialization' => 'Spesialis Anak (Pediatri)',
@@ -452,7 +452,7 @@ class DatabaseSeeder extends Seeder
             [
                 'username' => 'dr.budi',
                 'name' => 'dr. Budi Santoso, Sp.JP',
-                'email' => 'budi@skagata.hospital',
+                'email' => 'budi@neoshospital.com',
                 'phone' => '081233344403',
                 'clinic_code' => 'JAN',
                 'specialization' => 'Spesialis Jantung & Pembuluh Darah',
@@ -468,7 +468,7 @@ class DatabaseSeeder extends Seeder
             [
                 'username' => 'dr.anwar',
                 'name' => 'dr. Anwar Fauzi',
-                'email' => 'anwar@skagata.hospital',
+                'email' => 'anwar@neoshospital.com',
                 'phone' => '081233344404',
                 'clinic_code' => 'UMU',
                 'specialization' => 'Dokter Umum',
@@ -538,7 +538,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'nurse.maya'],
             [
                 'name' => 'Ns. Maya Lestari, S.Kep',
-                'email' => 'maya@skagata.hospital',
+                'email' => 'maya@neoshospital.com',
                 'password' => $defaultPassword,
                 'role' => User::ROLE_NURSE,
                 'phone' => '081299988801',
@@ -562,7 +562,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'staff.reg'],
             [
                 'name' => 'Rina Kartika',
-                'email' => 'reg@skagata.hospital',
+                'email' => 'reg@neoshospital.com',
                 'password' => $defaultPassword,
                 'role' => User::ROLE_REGISTRATION,
                 'phone' => '081299988802',
@@ -586,7 +586,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'staff.pharmacy'],
             [
                 'name' => 'Apt. Farhan Maulana, S.Farm',
-                'email' => 'pharmacy@skagata.hospital',
+                'email' => 'pharmacy@neoshospital.com',
                 'password' => $defaultPassword,
                 'role' => User::ROLE_PHARMACY,
                 'phone' => '081299988803',
@@ -610,7 +610,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'staff.lab'],
             [
                 'name' => 'Dian Pratama, A.Md.AK',
-                'email' => 'lab@skagata.hospital',
+                'email' => 'lab@neoshospital.com',
                 'password' => $defaultPassword,
                 'role' => User::ROLE_LABORATORY,
                 'phone' => '081299988804',
@@ -815,7 +815,7 @@ class DatabaseSeeder extends Seeder
                 'category_id' => $catKesehatan->id,
                 'author_id' => $admin?->id,
                 'excerpt' => 'Imunisasi merupakan investasi kesehatan paling efektif dalam melindungi anak dari berbagai penyakit infeksi berbahaya yang dapat dicegah.',
-                'content' => "Imunisasi merangsang sistem kekebalan tubuh anak untuk memproduksi antibodi spesifik terhadap patogen penyebab penyakit seperti Hepatitis B, Polio, Campak, Difteri, dan Tetanus.\n\nJadwal imunisasi yang tepat waktu sangat krusial untuk memberikan proteksi maksimal pada masa keemasan tumbuh kembang anak.\n\nKonsultasikan jadwal imunisasi buah hati Anda di Poli Anak SKAGATA HOSPITAL bersama dokter spesialis anak kami.",
+                'content' => "Imunisasi merangsang sistem kekebalan tubuh anak untuk memproduksi antibodi spesifik terhadap patogen penyebab penyakit seperti Hepatitis B, Polio, Campak, Difteri, dan Tetanus.\n\nJadwal imunisasi yang tepat waktu sangat krusial untuk memberikan proteksi maksimal pada masa keemasan tumbuh kembang anak.\n\nKonsultasikan jadwal imunisasi buah hati Anda di Poli Anak NEOS HOSPITAL bersama dokter spesialis anak kami.",
                 'status' => Article::STATUS_PUBLISHED,
                 'published_at' => now()->subDays(7),
             ],
