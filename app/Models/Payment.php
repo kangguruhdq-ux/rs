@@ -14,13 +14,20 @@ class Payment extends Model
 
     protected $fillable = [
         'payment_number',
+        'receipt_number',
         'invoice_id',
         'payment_method',
         'amount',
+        'refund_amount',
+        'refund_reason',
+        'refunded_by',
+        'refunded_at',
         'payment_date',
         'transaction_id',
+        'idempotency_key',
         'status',
         'payload',
+        'notes',
         'recorded_by',
     ];
 
@@ -28,6 +35,8 @@ class Payment extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'refund_amount' => 'decimal:2',
+            'refunded_at' => 'datetime',
             'payment_date' => 'datetime',
             'payload' => 'array',
         ];
@@ -41,6 +50,11 @@ class Payment extends Model
     public function recordedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    public function refundedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'refunded_by');
     }
 
     public static function generatePaymentNumber(string $date = null): string
@@ -64,6 +78,34 @@ class Payment extends Model
         $candidate = sprintf('%s%04d', $prefix, $next);
 
         while (static::where('payment_number', $candidate)->exists()) {
+            $next++;
+            $candidate = sprintf('%s%04d', $prefix, $next);
+        }
+
+        return $candidate;
+    }
+
+    public static function generateReceiptNumber(string $date = null): string
+    {
+        $date = $date ?: date('Y-m-d');
+        $datePart = str_replace('-', '', $date);
+        $prefix = "KW-{$datePart}-";
+
+        $latest = static::where('receipt_number', 'LIKE', "{$prefix}%")
+            ->orderBy('receipt_number', 'desc')
+            ->first();
+
+        if ($latest) {
+            $parts = explode('-', $latest->receipt_number);
+            $seq = (int) end($parts);
+            $next = $seq + 1;
+        } else {
+            $next = 1;
+        }
+
+        $candidate = sprintf('%s%04d', $prefix, $next);
+
+        while (static::where('receipt_number', $candidate)->exists()) {
             $next++;
             $candidate = sprintf('%s%04d', $prefix, $next);
         }

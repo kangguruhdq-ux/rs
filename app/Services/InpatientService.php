@@ -6,8 +6,11 @@ use App\Models\Admission;
 use App\Models\AuditLog;
 use App\Models\Bed;
 use App\Models\Doctor;
+use App\Models\DoctorVisit;
+use App\Models\InpatientMedication;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\NursingRecord;
 use App\Models\Patient;
 use App\Models\User;
 use Carbon\Carbon;
@@ -57,6 +60,9 @@ class InpatientService
                 'admission_date' => $admissionDate,
                 'diagnosis_initial' => $diagnosisInitial,
                 'status' => Admission::STATUS_ACTIVE,
+                'admission_source' => $data['admission_source'] ?? Admission::SOURCE_OUTPATIENT,
+                'insurance_type' => $data['insurance_type'] ?? 'UMUM',
+                'admission_notes' => $data['admission_notes'] ?? null,
             ]);
 
             // 4. Update bed status
@@ -66,6 +72,7 @@ class InpatientService
                 'admission_number' => $admissionNumber,
                 'bed_number' => $bed->bed_number,
                 'patient_id' => $patientId,
+                'source' => $admission->admission_source,
             ], $actor->id);
 
             return $admission;
@@ -73,7 +80,162 @@ class InpatientService
     }
 
     /**
-     * Discharge patient from inpatient care, calculate stay charges and free the bed
+     * Record doctor visite (SOAP examination)
+     */
+    public function recordDoctorVisit(Admission $admission, array $data, Doctor $doctor, User $actor): DoctorVisit
+    {
+        return DB::transaction(function () use ($admission, $data, $doctor, $actor) {
+            $lockedAdm = Admission::where('id', $admission->id)->firstOrFail();
+
+            if ($lockedAdm->status !== Admission::STATUS_ACTIVE) {
+                throw new RuntimeException("Tidak dapat mencatat visite pada pasien rawat inap yang sudah tidak aktif.");
+            }
+
+            $visit = DoctorVisit::create([
+                'admission_id' => $lockedAdm->id,
+                'doctor_id' => $doctor->id,
+                'visit_datetime' => $data['visit_datetime'] ?? now(),
+                'subjective' => $data['subjective'],
+                'objective' => $data['objective'],
+                'assessment' => $data['assessment'],
+                'plan' => $data['plan'],
+                'orders' => $data['orders'] ?? null,
+                'vital_signs' => $data['vital_signs'] ?? null,
+                'notes' => $data['notes'] ?? null,
+            ]);
+
+            AuditLog::record('INPATIENT_DOCTOR_VISIT', $lockedAdm, null, [
+                'visit_id' => $visit->id,
+                'doctor_name' => $doctor->user->name ?? 'Dokter',
+            ], $actor->id);
+
+            return $visit;
+        });
+    }
+
+    /**
+     * Record nursing care note & vital signs (TTV)
+     */
+    public function recordNursingCare(Admission $admission, array $data, User $nurse): NursingRecord
+    {
+        return DB::transaction(function () use ($admission, $data, $nurse) {
+            $lockedAdm = Admission::where('id', $admission->id)->firstOrFail();
+
+            if ($lockedAdm->status !== Admission::STATUS_ACTIVE) {
+                throw new RuntimeException("Tidak dapat mencatat asuhan keperawatan pada pasien rawat inap yang sudah tidak aktif.");
+            }
+
+            $record = NursingRecord::create([
+                'admission_id' => $lockedAdm->id,
+                'nurse_id' => $nurse->id,
+                'record_datetime' => $data['record_datetime'] ?? now(),
+                'shift' => $data['shift'] ?? NursingRecord::SHIFT_MORNING,
+                'patient_condition' => $data['patient_condition'] ?? null,
+                'systolic' => $data['systolic'] ?? null,
+                'diastolic' => $data['diastolic'] ?? null,
+                'heart_rate' => $data['heart_rate'] ?? null,
+                'respiratory_rate' => $data['respiratory_rate'] ?? null,
+                'temperature' => $data['temperature'] ?? null,
+                'oxygen_saturation' => $data['oxygen_saturation'] ?? null,
+                'pain_scale' => $data['pain_scale'] ?? null,
+                'gcs' => $data['gcs'] ?? null,
+                'nursing_assessment' => $data['nursing_assessment'] ?? null,
+                'nursing_intervention' => $data['nursing_intervention'] ?? null,
+                'nursing_evaluation' => $data['nursing_evaluation'] ?? null,
+                'notes' => $data['notes'] ?? null,
+            ]);
+
+            AuditLog::record('INPATIENT_NURSING_RECORD', $lockedAdm, null, [
+                'record_id' => $record->id,
+                'shift' => $record->shift,
+            ], $nurse->id);
+
+            return $record;
+        });
+    }
+
+    /**
+     * Record inpatient medication administration
+     */
+    public function recordMedicationAdministration(Admission $admission, array $data, User $nurse): InpatientMedication
+    {
+        return DB::transaction(function () use ($admission, $data, $nurse) {
+            $lockedAdm = Admission::where('id', $admission->id)->firstOrFail();
+
+            if ($lockedAdm->status !== Admission::STATUS_ACTIVE) {
+                throw new RuntimeException("Tidak dapat memberikan obat pada pasien rawat inap yang sudah tidak aktif.");
+            }
+
+            $med = InpatientMedication::create([
+                'admission_id' => $lockedAdm->id,
+                'medicine_id' => $data['medicine_id'],
+                'prescription_id' => $data['prescription_id'] ?? null,
+                'nurse_id' => $nurse->id,
+                'administered_at' => $data['administered_at'] ?? now(),
+                'dose_given' => $data['dose_given'],
+                'route' => $data['route'] ?? 'ORAL',
+                'status' => $data['status'] ?? InpatientMedication::STATUS_GIVEN,
+                'reason_skipped_or_held' => $data['reason_skipped_or_held'] ?? null,
+                'notes' => $data['notes'] ?? null,
+            ]);
+
+            AuditLog::record('INPATIENT_MEDICATION_GIVEN', $lockedAdm, null, [
+                'medication_id' => $med->id,
+                'medicine_id' => $med->medicine_id,
+                'dose' => $med->dose_given,
+            ], $nurse->id);
+
+            return $med;
+        });
+    }
+
+    /**
+     * Transfer patient to another bed/room
+     */
+    public function transferBed(Admission $admission, Bed $newBed, User $actor): Admission
+    {
+        return DB::transaction(function () use ($admission, $newBed, $actor) {
+            $lockedAdm = Admission::where('id', $admission->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedAdm->status !== Admission::STATUS_ACTIVE) {
+                throw new RuntimeException("Pasien tidak dalam status rawat inap aktif.");
+            }
+
+            $targetBed = Bed::where('id', $newBed->id)->lockForUpdate()->firstOrFail();
+
+            if ($targetBed->id === $lockedAdm->bed_id) {
+                return $lockedAdm;
+            }
+
+            if ($targetBed->status !== Bed::STATUS_AVAILABLE) {
+                throw new RuntimeException("Bed {$targetBed->bed_number} tidak tersedia (Status: {$targetBed->status}).");
+            }
+
+            // Free old bed
+            $oldBed = Bed::where('id', $lockedAdm->bed_id)->lockForUpdate()->firstOrFail();
+            $oldBed->update(['status' => Bed::STATUS_AVAILABLE]);
+
+            // Occupy target bed
+            $targetBed->update(['status' => Bed::STATUS_OCCUPIED]);
+
+            // Update admission
+            $lockedAdm->update([
+                'bed_id' => $targetBed->id,
+                'active_bed_lock' => "BED_{$targetBed->id}",
+            ]);
+
+            AuditLog::record('INPATIENT_BED_TRANSFERRED', $lockedAdm, ['bed_id' => $oldBed->id], [
+                'bed_id' => $targetBed->id,
+                'from_bed' => $oldBed->bed_number,
+                'to_bed' => $targetBed->bed_number,
+            ], $actor->id);
+
+            return $lockedAdm;
+        });
+    }
+
+    /**
+     * Discharge patient from inpatient care, calculate stay charges, set discharge summary and free the bed
      */
     public function dischargePatient(Admission $admission, array $dischargeData, User $actor): Admission
     {
@@ -102,6 +264,10 @@ class InpatientService
                 'status' => Admission::STATUS_DISCHARGED,
                 'discharge_date' => $dischargeDate,
                 'diagnosis_discharge' => $dischargeData['diagnosis_discharge'] ?? 'Kondisi membaik dan diizinkan pulang.',
+                'discharge_condition' => $dischargeData['discharge_condition'] ?? Admission::CONDITION_IMPROVED,
+                'home_instructions' => $dischargeData['home_instructions'] ?? null,
+                'follow_up_date' => $dischargeData['follow_up_date'] ?? null,
+                'follow_up_doctor_id' => $dischargeData['follow_up_doctor_id'] ?? $lockedAdm->doctor_id,
                 'active_bed_lock' => null, // Release unique bed lock
                 'discharged_by' => $actor->id,
             ]);
@@ -137,6 +303,7 @@ class InpatientService
                 'bed_freed' => $bed->bed_number,
                 'days' => $days,
                 'room_charge' => $totalRoomCharge,
+                'condition' => $lockedAdm->discharge_condition,
             ], $actor->id);
 
             return $lockedAdm;

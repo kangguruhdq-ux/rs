@@ -9,7 +9,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class RadiologyOrder extends Model
 {
     public const STATUS_ORDERED = 'ORDERED';
-    public const STATUS_PROCESSING = 'PROCESSING';
+    public const STATUS_SCHEDULED = 'SCHEDULED';
+    public const STATUS_CHECKED_IN = 'CHECKED_IN';
+    public const STATUS_IN_PROGRESS = 'IN_PROGRESS';
+    public const STATUS_RESULT_PENDING = 'RESULT_PENDING';
+    public const STATUS_VERIFIED = 'VERIFIED';
     public const STATUS_COMPLETED = 'COMPLETED';
     public const STATUS_CANCELLED = 'CANCELLED';
 
@@ -19,8 +23,20 @@ class RadiologyOrder extends Model
         'doctor_id',
         'medical_record_id',
         'exam_type',
+        'priority',
         'clinical_indication',
         'status',
+        'scheduled_at',
+        'checked_in_at',
+        'in_progress_at',
+        'completed_at',
+    ];
+
+    protected $casts = [
+        'scheduled_at' => 'datetime',
+        'checked_in_at' => 'datetime',
+        'in_progress_at' => 'datetime',
+        'completed_at' => 'datetime',
     ];
 
     public function patient(): BelongsTo

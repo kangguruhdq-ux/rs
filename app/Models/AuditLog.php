@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Request;
 class AuditLog extends Model
 {
     public $timestamps = false;
+    public static bool $recordedInRequest = false;
 
     protected $fillable = [
         'user_id',
@@ -44,6 +45,8 @@ class AuditLog extends Model
         ?array $newValues = null,
         ?int $userId = null
     ): static {
+        static::$recordedInRequest = true;
+
         return static::create([
             'user_id' => $userId ?? Auth::id(),
             'action' => $action,

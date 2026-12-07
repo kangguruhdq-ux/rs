@@ -13,10 +13,28 @@ class RadiologyResult extends Model
         'impression',
         'radiologist_name',
         'file_path',
+        'is_verified',
+        'verified_by',
+        'verified_at',
+        'is_amended',
+        'amendment_reason',
+        'original_findings',
+        'original_impression',
+    ];
+
+    protected $casts = [
+        'is_verified' => 'boolean',
+        'is_amended' => 'boolean',
+        'verified_at' => 'datetime',
     ];
 
     public function order(): BelongsTo
     {
         return $this->belongsTo(RadiologyOrder::class, 'radiology_order_id');
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
     }
 }

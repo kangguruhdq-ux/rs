@@ -30,4 +30,19 @@ class LaboratoryController extends Controller
 
         return view('patient.laboratory.show', ['order' => $labOrder]);
     }
+
+    public function download(LabOrder $labOrder): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        Gate::authorize('view', $labOrder);
+
+        $result = $labOrder->result;
+        if (! $result || ! $result->attachment_path || ! \Illuminate\Support\Facades\Storage::disk('local')->exists($result->attachment_path)) {
+            abort(404, 'Lampiran hasil laboratorium tidak ditemukan.');
+        }
+
+        $extension = pathinfo($result->attachment_path, PATHINFO_EXTENSION);
+        $filename = "Hasil-Lab-{$labOrder->order_number}.{$extension}";
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($result->attachment_path, $filename);
+    }
 }

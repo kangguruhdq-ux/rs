@@ -24,6 +24,7 @@ class AppointmentController extends Controller
         protected MedicalRecordService $recordService,
         protected PharmacyService $pharmacyService,
         protected LaboratoryService $labService,
+        protected \App\Services\RadiologyService $radiologyService,
         protected QueueService $queueService
     ) {}
 
@@ -107,6 +108,10 @@ class AppointmentController extends Controller
             'lab_tests' => ['nullable', 'array'],
             'lab_tests.*' => ['required', 'string'],
             'lab_notes' => ['nullable', 'string'],
+            // Radiology order
+            'radiology_exam' => ['nullable', 'string', 'max:150'],
+            'radiology_priority' => ['nullable', 'in:ROUTINE,URGENT,STAT'],
+            'radiology_notes' => ['nullable', 'string'],
         ]);
 
         $doctor = Auth::user()->doctor;
@@ -155,7 +160,20 @@ class AppointmentController extends Controller
                     $this->labService->createOrder($labData, $doctor, Auth::user());
                 }
 
-                // 4. Complete queue
+                // 4. Create Radiology Order if provided
+                if (! empty($validated['radiology_exam'])) {
+                    $radData = [
+                        'patient_id' => $appointment->patient_id,
+                        'doctor_id' => $doctor->id,
+                        'medical_record_id' => $medicalRecord->id,
+                        'exam_type' => $validated['radiology_exam'],
+                        'priority' => $validated['radiology_priority'] ?? 'ROUTINE',
+                        'clinical_indication' => $validated['radiology_notes'] ?? ($validated['diagnosis'] . ' - ' . $validated['chief_complaint']),
+                    ];
+                    $this->radiologyService->createOrder($radData, $doctor, Auth::user());
+                }
+
+                // 5. Complete queue
                 if ($appointment->queue) {
                     $this->queueService->completeQueue($appointment->queue, Auth::user());
                 }

@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\AuditLog;
 use App\Models\Clinic;
 use App\Models\Doctor;
+use App\Models\DoctorSchedule;
 use App\Models\Patient;
 use App\Models\Queue;
+use App\Models\QuotaRequest;
 use App\Services\AppointmentService;
 use App\Services\QueueService;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +36,9 @@ class RegistrationController extends Controller
             $query->where('clinic_id', $clinicId);
         }
 
-        $queues = $query->orderBy('sequence')->get();
+        $queues = $query->orderByRaw("CASE WHEN priority_type IS NOT NULL AND priority_type != '' THEN 0 ELSE 1 END")
+            ->orderBy('sequence')
+            ->get();
 
         $clinics = Clinic::where('is_active', true)->get();
         $doctors = Doctor::where('status', 'ACTIVE')->get();
@@ -43,7 +48,17 @@ class RegistrationController extends Controller
             ->orderBy('appointment_time')
             ->get();
 
-        return view('staff.registration.index', compact('queues', 'clinics', 'doctors', 'todayAppointments', 'clinicId'));
+        $todaySchedules = DoctorSchedule::where('day_of_week', date('w'))
+            ->where('status', 'ACTIVE')
+            ->with(['doctor', 'clinic'])
+            ->get();
+
+        $pendingQuotaRequests = QuotaRequest::where('request_date', $today)
+            ->where('status', QuotaRequest::STATUS_PENDING)
+            ->with(['doctor', 'clinic', 'requester'])
+            ->get();
+
+        return view('staff.registration.index', compact('queues', 'clinics', 'doctors', 'todayAppointments', 'clinicId', 'todaySchedules', 'pendingQuotaRequests'));
     }
 
     public function checkIn(Appointment $appointment): RedirectResponse
@@ -83,6 +98,8 @@ class RegistrationController extends Controller
             'clinic_id' => ['required', 'exists:clinics,id'],
             'doctor_id' => ['required', 'exists:doctors,id'],
             'complaint' => ['required', 'string', 'min:3'],
+            'acc_doctor' => ['nullable', 'boolean'],
+            'acc_notes' => ['nullable', 'string', 'max:255'],
         ]);
 
         $validated['appointment_date'] = date('Y-m-d');
@@ -93,10 +110,56 @@ class RegistrationController extends Controller
             // Immediately check-in for walk-in patient
             $this->appointmentService->checkInAppointment($appointment, Auth::user());
 
-            return back()->with('success', "Pendaftaran walk-in berhasil! Nomor antrean: {$appointment->queue_number}.");
+            $accInfo = !empty($validated['acc_doctor']) ? ' (ACC Tambah Kuota Dokter)' : '';
+            return back()->with('success', "Pendaftaran walk-in berhasil{$accInfo}! Nomor antrean: {$appointment->queue_number}.");
         } catch (\Throwable $e) {
             return back()->withInput()->withErrors(['walkin' => $e->getMessage()]);
         }
+    }
+
+    public function increaseQuota(Request $request, DoctorSchedule $schedule): RedirectResponse
+    {
+        $validated = $request->validate([
+            'additional_quota' => ['required', 'integer', 'min:1', 'max:50'],
+            'acc_notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $beforeQuota = $schedule->quota;
+        $schedule->increment('quota', $validated['additional_quota']);
+
+        AuditLog::record(
+            'SCHEDULE_QUOTA_INCREASED_BY_LOKET',
+            $schedule,
+            ['quota' => $beforeQuota],
+            [
+                'quota' => $schedule->quota,
+                'additional' => $validated['additional_quota'],
+                'acc_notes' => $validated['acc_notes'] ?? 'ACC Dokter Poliklinik',
+            ],
+            Auth::id()
+        );
+
+        return back()->with('success', "Kuota poliklinik {$schedule->clinic->name} ({$schedule->doctor->full_name}) berhasil ditambah +{$validated['additional_quota']} pasien (Total kuota: {$schedule->quota}) atas persetujuan dokter.");
+    }
+
+    public function updateQueue(Request $request, Queue $queue): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:WAITING,CALLED,SERVING,COMPLETED,SKIPPED'],
+            'doctor_id' => ['nullable', 'exists:doctors,id'],
+            'clinic_id' => ['nullable', 'exists:clinics,id'],
+        ]);
+
+        $queue->update(array_filter($validated));
+
+        if ($request->filled('doctor_id') && $queue->appointment) {
+            $queue->appointment->update([
+                'doctor_id' => $validated['doctor_id'],
+                'clinic_id' => $validated['clinic_id'] ?? $queue->appointment->clinic_id,
+            ]);
+        }
+
+        return back()->with('success', "Data antrean #{$queue->queue_number} berhasil diperbarui.");
     }
 
     public function destroyQueue(Queue $queue): RedirectResponse
@@ -107,5 +170,66 @@ class RegistrationController extends Controller
             $queue->appointment->update(['status' => Appointment::STATUS_CANCELLED, 'cancellation_reason' => 'Dibatalkan oleh Petugas Loket Pendaftaran']);
         }
         return back()->with('success', "Antrean #{$queueNumber} berhasil dibatalkan dan dikeluarkan dari antrean aktif.");
+    }
+
+    public function markPriority(Request $request, Queue $queue): RedirectResponse
+    {
+        $validated = $request->validate([
+            'priority_type' => ['required', 'in:GERIATRIC,DISABILITY,EMERGENCY_TRIAGE,PEDIATRIC_ACUTE,PREGNANT,VIP'],
+            'priority_reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        $this->queueService->markPriority($queue, $validated['priority_type'], $validated['priority_reason'], Auth::user());
+
+        return back()->with('success', "Antrean #{$queue->queue_number} berhasil ditandai sebagai pasien prioritas ({$validated['priority_type']}).");
+    }
+
+    public function markNoShow(Request $request, Queue $queue): RedirectResponse
+    {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        $this->queueService->markNoShow($queue, $validated['reason'], Auth::user());
+
+        return back()->with('info', "Antrean #{$queue->queue_number} ditandai Tidak Hadir (No-Show).");
+    }
+
+    public function submitQuotaRequest(Request $request, DoctorSchedule $schedule): RedirectResponse
+    {
+        $validated = $request->validate([
+            'additional_quota' => ['required', 'integer', 'min:1', 'max:50'],
+            'reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        $oldQuota = $schedule->quota;
+        $newQuota = $oldQuota + $validated['additional_quota'];
+
+        $quotaRequest = QuotaRequest::create([
+            'doctor_schedule_id' => $schedule->id,
+            'doctor_id' => $schedule->doctor_id,
+            'clinic_id' => $schedule->clinic_id,
+            'request_date' => date('Y-m-d'),
+            'requested_by' => Auth::id(),
+            'reason' => $validated['reason'],
+            'old_quota' => $oldQuota,
+            'additional_quota' => $validated['additional_quota'],
+            'new_quota' => $newQuota,
+            'status' => QuotaRequest::STATUS_PENDING,
+        ]);
+
+        AuditLog::record(
+            'QUOTA_REQUEST_SUBMITTED',
+            $quotaRequest,
+            ['old_quota' => $oldQuota],
+            [
+                'additional_quota' => $validated['additional_quota'],
+                'new_quota' => $newQuota,
+                'reason' => $validated['reason'],
+            ],
+            Auth::id()
+        );
+
+        return back()->with('success', "Permohonan penambahan kuota +{$validated['additional_quota']} pasien telah diajukan ke Dokter / Supervisor (Status: Menunggu Persetujuan).");
     }
 }

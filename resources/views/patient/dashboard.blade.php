@@ -1,11 +1,11 @@
 @extends('layouts.portal')
 
 @section('title', 'Dashboard Pasien')
-
 @section('page-title', 'Dashboard Pasien')
 
 @section('content')
 <div class="space-y-6">
+
     <!-- Welcome Header & Patient Summary -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div class="flex items-center gap-4">
@@ -34,18 +34,57 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Daftar Janji Temu
             </a>
-            <a href="{{ route('patient.profile.edit') }}" class="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
-                Profil Saya
+            <a href="{{ route('patient.timeline.index') }}" class="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+                Garis Waktu Perawatan
             </a>
         </div>
     </div>
 
+    <!-- Active Inpatient Stay Banner (If Patient is currently hospitalized) -->
+    @if($activeAdmission)
+        <div class="bg-gradient-to-r from-teal-800 to-slate-900 rounded-2xl p-6 text-white shadow-md border border-teal-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase bg-white/20 text-white backdrop-blur-xs mb-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Perawatan Rawat Inap Aktif
+                </span>
+                <h3 class="text-xl font-black">{{ $activeAdmission->bed->room->ward->name }} - Kamar {{ $activeAdmission->bed->room->room_number }} (Bed {{ $activeAdmission->bed->bed_number }})</h3>
+                <p class="text-xs text-teal-200 mt-1">
+                    Kelas: <span class="font-bold text-white">{{ $activeAdmission->bed->room->room_class }}</span> &bull; 
+                    DPJP: <span class="font-bold text-white">{{ $activeAdmission->doctor->user->name ?? 'Dokter Spesialis' }}</span> &bull; 
+                    Masuk sejak: {{ $activeAdmission->admission_date->format('d M Y - H:i') }}
+                </p>
+            </div>
+            <a href="{{ route('patient.inpatient.show', $activeAdmission) }}" class="px-5 py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs rounded-xl shadow-xs transition shrink-0">
+                Buka Detail Rawat Inap &rarr;
+            </a>
+        </div>
+    @endif
+
+    <!-- Active Surgery Journey Banner (If patient has active/scheduled surgery) -->
+    @if($activeSurgery)
+        <div class="bg-gradient-to-r from-purple-900 to-indigo-950 rounded-2xl p-6 text-white shadow-md border border-purple-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase bg-white/20 text-white backdrop-blur-xs mb-2">
+                    <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+                    Tindakan Bedah: {{ $activeSurgery->status }}
+                </span>
+                <h3 class="text-xl font-black">{{ $activeSurgery->procedure_name }}</h3>
+                <p class="text-xs text-purple-200 mt-1">
+                    Dokter Operator: <span class="font-bold text-white">{{ $activeSurgery->doctor->user->name ?? 'Spesialis Bedah' }}</span> &bull; 
+                    Jadwal: {{ $activeSurgery->proposed_date->format('d M Y') }} 
+                    @if($activeSurgery->operatingRoom) ({{ $activeSurgery->operatingRoom->code }}) @endif
+                </p>
+            </div>
+            <a href="{{ route('patient.surgeries.show', $activeSurgery) }}" class="px-5 py-2.5 bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs rounded-xl shadow-xs transition shrink-0">
+                Pantau Perjalanan Operasi &rarr;
+            </a>
+        </div>
+    @endif
+
     <!-- Active Queue Alert (If Patient has appointment today) -->
     @if($activeQueue)
         <div class="bg-linear-to-r from-teal-900 to-slate-900 rounded-2xl p-6 text-white shadow-md relative overflow-hidden border border-teal-800">
-            <div class="absolute right-0 top-0 bottom-0 opacity-10 flex items-center pr-8 pointer-events-none">
-                <svg class="w-48 h-48" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
             <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40 mb-3">
@@ -69,14 +108,6 @@
                         <span class="text-sm font-bold text-white uppercase block mt-1">
                             {{ $activeQueue->status_label }}
                         </span>
-                        @if($activeQueue->status === \App\Models\Appointment::STATUS_CONFIRMED)
-                            <form method="POST" action="{{ route('patient.appointments.check-in', $activeQueue) }}" class="mt-2">
-                                @csrf
-                                <button type="submit" class="px-3 py-1 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs rounded-lg transition-colors">
-                                    Check-In Sekarang
-                                </button>
-                            </form>
-                        @endif
                     </div>
                 </div>
             </div>
@@ -92,7 +123,7 @@
                 </div>
                 <div>
                     <h4 class="font-bold text-sm">Anda memiliki {{ $unpaidInvoices->count() }} tagihan yang belum dibayar</h4>
-                    <p class="text-xs text-amber-700 mt-0.5">Total Tagihan Tertunda: <strong class="font-mono font-bold">Rp {{ number_format($unpaidInvoices->sum('balance_due'), 0, ',', '.') }}</strong></p>
+                    <p class="text-xs text-amber-700 mt-0.5">Total Tagihan Tertunda: <strong class="font-mono font-bold">Rp {{ number_format($unpaidInvoices->sum('total_amount'), 0, ',', '.') }}</strong></p>
                 </div>
             </div>
             <a href="{{ route('patient.invoices.index') }}" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-lg transition-colors shrink-0">
@@ -100,6 +131,43 @@
             </a>
         </div>
     @endif
+
+    <!-- Care Timeline Preview Widget -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+        <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+            <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Aktivitas Pelayanan Terakhir (Care Timeline)
+                </h3>
+                <p class="text-xs text-slate-500">Rekap riwayat klinis terintegrasi: rawat inap, operasi, dokter, resep, dan laboratorium.</p>
+            </div>
+            <a href="{{ route('patient.timeline.index') }}" class="text-xs font-semibold text-teal-600 hover:text-teal-700">
+                Lihat Garis Waktu Lengkap &rarr;
+            </a>
+        </div>
+
+        <div class="space-y-3 text-xs">
+            @forelse($timelinePreview as $item)
+                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex items-start justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-{{ $item['badge_color'] }}-100 text-{{ $item['badge_color'] }}-800">
+                                {{ $item['category'] }}
+                            </span>
+                            <span class="font-bold text-slate-900">{{ $item['title'] }}</span>
+                        </div>
+                        <p class="text-slate-600 text-xs mt-1">{{ $item['description'] }}</p>
+                    </div>
+                    <span class="font-mono text-[11px] text-slate-400 shrink-0">
+                        {{ $item['timestamp']->format('d M H:i') }}
+                    </span>
+                </div>
+            @empty
+                <div class="text-center py-6 text-xs text-slate-400">Belum ada riwayat aktivitas klinis tercatat.</div>
+            @endforelse
+        </div>
+    </div>
 
     <!-- 2 Column Section: Upcoming Appointments & Recent Records -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -187,5 +255,6 @@
             </div>
         </div>
     </div>
+
 </div>
 @endsection

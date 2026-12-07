@@ -71,6 +71,11 @@ class Patient extends Model
         return $this->hasMany(Admission::class);
     }
 
+    public function surgeries(): HasMany
+    {
+        return $this->hasMany(Surgery::class)->latest('proposed_date');
+    }
+
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
@@ -83,7 +88,7 @@ class Patient extends Model
 
     public function getMedicalRecordNumberAttribute(): string
     {
-        return $this->patient_number;
+        return $this->patient_number ?? ('RM-' . str_pad($this->id ?? 1, 6, '0', STR_PAD_LEFT));
     }
 
     /**

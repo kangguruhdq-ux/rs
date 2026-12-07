@@ -129,7 +129,7 @@
             @foreach($record->prescriptions as $presc)
                 <div class="mb-4 last:mb-0 border border-slate-200 rounded-xl overflow-hidden">
                     <div class="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
-                        <span class="font-mono font-bold text-slate-800">Kode: {{ $presc->prescription_code }}</span>
+                        <span class="font-mono font-bold text-slate-800">Kode: {{ $presc->prescription_number ?? $presc->prescription_code }}</span>
                         <span class="font-semibold px-2 py-0.5 rounded {{ $presc->status === 'DISPENSED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                             {{ $presc->status }}
                         </span>

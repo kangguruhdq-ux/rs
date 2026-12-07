@@ -94,6 +94,10 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-xs">
                                     <div class="flex items-center justify-end gap-2">
+                                        <a href="{{ route('doctors.show', $doc) }}" target="_blank" class="px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-700 font-semibold transition-colors flex items-center gap-1" title="Lihat Profil & Jadwal Publik">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            Detail
+                                        </a>
                                         <a href="{{ route('admin.doctors.edit', $doc) }}" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold transition-colors">
                                             Edit
                                         </a>

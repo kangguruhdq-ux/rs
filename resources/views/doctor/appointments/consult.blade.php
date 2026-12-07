@@ -317,6 +317,51 @@
             </div>
         </div>
 
+        <!-- 5. Permintaan Pemeriksaan Radiologi (Opsional) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                5. Permintaan Pemeriksaan Radiologi & Imaging (Opsional)
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                        Pilih Pemeriksaan Radiologi
+                    </label>
+                    <select name="radiology_exam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <option value="">-- Tidak Memerlukan Radiologi --</option>
+                        <option value="Rontgen Thorax PA / AP">Rontgen Thorax PA / AP (Rp 150.000)</option>
+                        <option value="Rontgen Ekstremitas (Tulang/Sendi)">Rontgen Ekstremitas Tulang / Sendi (Rp 175.000)</option>
+                        <option value="Rontgen Abdomen 3 Posisi">Rontgen Abdomen 3 Posisi (Rp 220.000)</option>
+                        <option value="CT-Scan Kepala Non-Kontras">CT-Scan Kepala Non-Kontras (Rp 950.000)</option>
+                        <option value="CT-Scan Abdomen dengan Kontras">CT-Scan Abdomen dengan Kontras (Rp 1.450.000)</option>
+                        <option value="USG Abdomen Upper / Lower">USG Abdomen Upper / Lower (Rp 280.000)</option>
+                        <option value="USG Doppler Vaskular">USG Doppler Vaskular (Rp 450.000)</option>
+                        <option value="MRI Brain / Lumbal">MRI Brain / Lumbal (Rp 2.100.000)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                        Prioritas Tindakan
+                    </label>
+                    <select name="radiology_priority" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <option value="ROUTINE">ROUTINE (Reguler)</option>
+                        <option value="URGENT">URGENT (Cepat)</option>
+                        <option value="STAT">STAT (CITO Emergensi)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="radiology_notes" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Indikasi Khusus / Catatan untuk Petugas Radiologi
+                </label>
+                <input type="text" id="radiology_notes" name="radiology_notes" value="{{ old('radiology_notes') }}" placeholder="Cth: Evaluasi efusi pleura dextra, curiga fraktur os radius..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+            </div>
+        </div>
+
         <!-- Submit Bar -->
         <div class="bg-slate-900 text-white p-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>

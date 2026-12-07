@@ -108,6 +108,8 @@ class AuthController extends Controller
             User::ROLE_REGISTRATION => redirect()->route('staff.registration.index'),
             User::ROLE_PHARMACY => redirect()->route('staff.pharmacy.index'),
             User::ROLE_LABORATORY => redirect()->route('staff.laboratory.index'),
+            User::ROLE_RADIOLOGY => redirect()->route('staff.radiology.index'),
+            User::ROLE_CASHIER => redirect()->route('staff.cashier.index'),
             default => redirect()->route('patient.dashboard'),
         };
     }

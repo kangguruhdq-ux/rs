@@ -70,7 +70,7 @@ class DoctorSchedule extends Model
 
         // Fetch already active booked appointments
         $bookedAppointments = Appointment::where('doctor_id', $this->doctor_id)
-            ->where('appointment_date', $date)
+            ->whereDate('appointment_date', $date)
             ->whereNotIn('status', ['CANCELLED', 'REJECTED'])
             ->get();
 

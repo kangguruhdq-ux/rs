@@ -62,7 +62,8 @@ class AuditController extends Controller
             'purged_by' => $actor->username,
         ], $actor->id);
 
-        return redirect()->route('superadmin.audit.index')->with('success', $msg);
+        $targetRoute = $request->routeIs('admin.*') ? route('admin.audit.index') : route('superadmin.audit.index');
+        return redirect($targetRoute)->with('success', $msg);
     }
 
     public function export(Request $request): StreamedResponse

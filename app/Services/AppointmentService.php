@@ -47,20 +47,37 @@ class AppointmentService
             $doctor = Doctor::where('id', $doctorId)->where('status', 'ACTIVE')->firstOrFail();
             $clinic = Clinic::where('id', $clinicId)->where('is_active', true)->firstOrFail();
 
-            // 3. Find matching schedule and lock it if given
+            // 3. Find matching schedule and lock it
+            if (! $scheduleId) {
+                $carbonDate = Carbon::parse($appointmentDate);
+                $dayOfWeek = $carbonDate->dayOfWeek; // 0=Sunday, 1=Monday...
+                $matchedSchedule = DoctorSchedule::where('doctor_id', $doctorId)
+                    ->where('clinic_id', $clinicId)
+                    ->where('day_of_week', $dayOfWeek)
+                    ->where('status', 'ACTIVE')
+                    ->first();
+                if ($matchedSchedule) {
+                    $scheduleId = $matchedSchedule->id;
+                }
+            }
+
             if ($scheduleId) {
                 $schedule = DoctorSchedule::where('id', $scheduleId)
                     ->where('doctor_id', $doctorId)
                     ->where('clinic_id', $clinicId)
                     ->where('status', 'ACTIVE')
                     ->lockForUpdate()
-                    ->firstOrFail();
-                $quota = $schedule->quota;
+                    ->first();
+                $quota = $schedule ? $schedule->quota : 30;
             } else {
+                $schedule = null;
                 $quota = 30;
             }
 
             // 4. Anti-double booking: Check if slot is already occupied
+            $isAuthorizedStaffOrDoctor = $actor->hasAnyRole([User::ROLE_SUPER_ADMIN, User::ROLE_ADMIN, User::ROLE_REGISTRATION, User::ROLE_DOCTOR]);
+            $hasAccDoctor = !empty($data['acc_doctor']) || !empty($data['allow_overquota']);
+
             $slotLockKey = sprintf('DOC_%d_%s_%s', $doctorId, $appointmentDate, substr($appointmentTime, 0, 5));
 
             $existingSlot = Appointment::where('slot_lock_key', $slotLockKey)
@@ -69,7 +86,11 @@ class AppointmentService
                 ->first();
 
             if ($existingSlot) {
-                throw new RuntimeException("Slot waktu {$appointmentTime} pada tanggal {$appointmentDate} sudah terisi oleh pasien lain. Silakan pilih slot lain.");
+                if ($isAuthorizedStaffOrDoctor && $hasAccDoctor) {
+                    $slotLockKey = sprintf('DOC_%d_%s_%s_ACC_%s', $doctorId, $appointmentDate, substr($appointmentTime, 0, 5), uniqid());
+                } else {
+                    throw new RuntimeException("Slot waktu {$appointmentTime} pada tanggal {$appointmentDate} sudah terisi oleh pasien lain. Silakan pilih slot lain.");
+                }
             }
 
             // 5. Quota check inside transaction
@@ -80,7 +101,25 @@ class AppointmentService
                 ->count();
 
             if ($bookedCount >= $quota) {
-                throw new RuntimeException("Kuota pendaftaran dokter ({$quota} pasien) untuk tanggal {$appointmentDate} telah penuh.");
+                if ($isAuthorizedStaffOrDoctor && $hasAccDoctor) {
+                    if ($schedule) {
+                        $schedule->increment('quota');
+                        $quota = $schedule->quota;
+                    }
+                    AuditLog::record(
+                        'QUOTA_OVERRIDE_APPROVED',
+                        $schedule,
+                        ['quota' => $quota - 1],
+                        [
+                            'quota' => $quota,
+                            'patient_id' => $patient->id,
+                            'acc_notes' => $data['acc_notes'] ?? 'ACC Dokter Poliklinik',
+                        ],
+                        $actor->id
+                    );
+                } else {
+                    throw new RuntimeException("Kuota pendaftaran dokter ({$quota} pasien) untuk tanggal {$appointmentDate} telah penuh.");
+                }
             }
 
             // 6. Generate collision-safe queue number
@@ -128,11 +167,15 @@ class AppointmentService
             ]);
 
             // 10. Record status history
+            $historyNotes = ($isAuthorizedStaffOrDoctor && $hasAccDoctor)
+                ? 'Pendaftaran janji temu berhasil dibuat (Over-Quota / ACC Dokter: ' . ($data['acc_notes'] ?? 'Disetujui Dokter') . ').'
+                : 'Pendaftaran janji temu berhasil dibuat.';
+
             AppointmentStatusHistory::create([
                 'appointment_id' => $appointment->id,
                 'from_status' => null,
                 'to_status' => Appointment::STATUS_CONFIRMED,
-                'notes' => 'Pendaftaran janji temu berhasil dibuat.',
+                'notes' => $historyNotes,
                 'changed_by' => $actor->id,
             ]);
 

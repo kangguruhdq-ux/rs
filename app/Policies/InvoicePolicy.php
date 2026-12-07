@@ -9,7 +9,7 @@ class InvoicePolicy
 {
     public function view(User $user, Invoice $invoice): bool
     {
-        if ($user->isAdmin() || $user->isRegistration()) {
+        if ($user->isAdmin() || $user->isRegistration() || $user->isCashier()) {
             return true;
         }
 
@@ -22,6 +22,6 @@ class InvoicePolicy
 
     public function manage(User $user): bool
     {
-        return $user->isAdmin() || $user->isRegistration();
+        return $user->isAdmin() || $user->isRegistration() || $user->isCashier();
     }
 }

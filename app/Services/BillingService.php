@@ -87,16 +87,20 @@ class BillingService
             }
 
             $paymentNumber = Payment::generatePaymentNumber();
+            $receiptNumber = Payment::generateReceiptNumber();
 
             $payment = Payment::create([
                 'payment_number' => $paymentNumber,
+                'receipt_number' => $receiptNumber,
                 'invoice_id' => $lockedInvoice->id,
                 'payment_method' => strtoupper($paymentMethod),
                 'amount' => $amount,
                 'payment_date' => now(),
                 'transaction_id' => $transactionId,
+                'idempotency_key' => $payload['idempotency_key'] ?? null,
                 'status' => Payment::STATUS_PAID,
                 'payload' => $payload,
+                'notes' => $payload['notes'] ?? null,
                 'recorded_by' => $actor?->id,
             ]);
 
@@ -116,6 +120,91 @@ class BillingService
             ], $actor?->id);
 
             return $payment;
+        });
+    }
+
+    public function voidPayment(Payment $payment, string $reason, User $actor): void
+    {
+        DB::transaction(function () use ($payment, $reason, $actor) {
+            $lockedInvoice = Invoice::where('id', $payment->invoice_id)->lockForUpdate()->firstOrFail();
+
+            $payment->update([
+                'status' => Payment::STATUS_REFUNDED,
+                'refund_amount' => $payment->amount,
+                'refund_reason' => $reason,
+                'refunded_by' => $actor->id,
+                'refunded_at' => now(),
+                'notes' => trim(($payment->notes ? $payment->notes . ' | ' : '') . "Dibatalkan: {$reason}"),
+            ]);
+
+            $validPaidTotal = $lockedInvoice->payments()
+                ->where('status', Payment::STATUS_PAID)
+                ->sum('amount');
+
+            $newStatus = $validPaidTotal <= 0
+                ? Invoice::STATUS_ISSUED
+                : ($validPaidTotal >= $lockedInvoice->total_amount ? Invoice::STATUS_PAID : Invoice::STATUS_PARTIALLY_PAID);
+
+            $lockedInvoice->update([
+                'paid_amount' => $validPaidTotal,
+                'status' => $newStatus,
+            ]);
+
+            AuditLog::record('PAYMENT_VOIDED', $payment, null, [
+                'payment_number' => $payment->payment_number,
+                'invoice_number' => $lockedInvoice->invoice_number,
+                'amount' => $payment->amount,
+                'reason' => $reason,
+                'new_invoice_status' => $newStatus,
+            ], $actor->id);
+        });
+    }
+
+    public function refundPayment(Payment $payment, float $refundAmount, string $reason, User $actor): Payment
+    {
+        return DB::transaction(function () use ($payment, $refundAmount, $reason, $actor) {
+            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+            $lockedInvoice = Invoice::where('id', $lockedPayment->invoice_id)->lockForUpdate()->firstOrFail();
+
+            $maxRefundable = $lockedPayment->amount - $lockedPayment->refund_amount;
+            if ($refundAmount <= 0 || $refundAmount > $maxRefundable) {
+                throw new RuntimeException("Jumlah refund (Rp " . number_format($refundAmount, 0, ',', '.') . ") tidak valid. Maksimum refund: Rp " . number_format($maxRefundable, 0, ',', '.'));
+            }
+
+            $newRefundAmount = $lockedPayment->refund_amount + $refundAmount;
+            $isFullyRefunded = $newRefundAmount >= $lockedPayment->amount;
+
+            $lockedPayment->update([
+                'refund_amount' => $newRefundAmount,
+                'refund_reason' => $reason,
+                'refunded_by' => $actor->id,
+                'refunded_at' => now(),
+                'status' => $isFullyRefunded ? Payment::STATUS_REFUNDED : Payment::STATUS_PAID,
+                'notes' => trim(($lockedPayment->notes ? $lockedPayment->notes . ' | ' : '') . "Refund: Rp " . number_format($refundAmount, 0, ',', '.') . " ({$reason})"),
+            ]);
+
+            $newPaidTotal = max(0, $lockedInvoice->paid_amount - $refundAmount);
+            $newStatus = $newPaidTotal <= 0
+                ? Invoice::STATUS_ISSUED
+                : ($newPaidTotal >= $lockedInvoice->total_amount ? Invoice::STATUS_PAID : Invoice::STATUS_PARTIALLY_PAID);
+
+            $lockedInvoice->update([
+                'paid_amount' => $newPaidTotal,
+                'status' => $newStatus,
+            ]);
+
+            AuditLog::record('PAYMENT_REFUNDED', $lockedPayment, [
+                'paid_amount' => $lockedInvoice->paid_amount + $refundAmount,
+            ], [
+                'payment_number' => $lockedPayment->payment_number,
+                'invoice_number' => $lockedInvoice->invoice_number,
+                'refund_amount' => $refundAmount,
+                'total_refunded' => $newRefundAmount,
+                'reason' => $reason,
+                'new_invoice_status' => $newStatus,
+            ], $actor->id);
+
+            return $lockedPayment;
         });
     }
 }

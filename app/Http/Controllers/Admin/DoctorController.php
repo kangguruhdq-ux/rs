@@ -50,9 +50,11 @@ class DoctorController extends Controller
             'specialization' => ['required', 'string', 'max:100'],
             'license_number' => ['required', 'string', 'unique:doctors,license_number'],
             'education' => ['nullable', 'string', 'max:255'],
+            'motto' => ['nullable', 'string', 'max:255'],
+            'schedule_note' => ['nullable', 'string'],
             'biography' => ['nullable', 'string'],
             'status' => ['required', 'in:ACTIVE,INACTIVE,ON_LEAVE'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:25600'],
         ]);
 
         $photoPath = null;
@@ -81,6 +83,8 @@ class DoctorController extends Controller
                 'specialization' => $validated['specialization'],
                 'license_number' => $validated['license_number'],
                 'education' => $validated['education'] ?? null,
+                'motto' => $validated['motto'] ?? null,
+                'schedule_note' => $validated['schedule_note'] ?? null,
                 'biography' => $validated['biography'] ?? null,
                 'photo' => $photoPath,
                 'status' => $validated['status'],
@@ -110,10 +114,12 @@ class DoctorController extends Controller
             'specialization' => ['required', 'string', 'max:100'],
             'license_number' => ['required', 'string', Rule::unique('doctors', 'license_number')->ignore($doctor->id)],
             'education' => ['nullable', 'string', 'max:255'],
+            'motto' => ['nullable', 'string', 'max:255'],
+            'schedule_note' => ['nullable', 'string'],
             'biography' => ['nullable', 'string'],
             'status' => ['required', 'in:ACTIVE,INACTIVE,ON_LEAVE'],
             'password' => ['nullable', 'string', 'min:8'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:25600'],
         ]);
 
         $photoPath = $doctor->photo;
@@ -148,6 +154,8 @@ class DoctorController extends Controller
                 'specialization' => $validated['specialization'],
                 'license_number' => $validated['license_number'],
                 'education' => $validated['education'] ?? null,
+                'motto' => $validated['motto'] ?? null,
+                'schedule_note' => $validated['schedule_note'] ?? null,
                 'biography' => $validated['biography'] ?? null,
                 'photo' => $photoPath,
                 'status' => $validated['status'],
@@ -171,6 +179,9 @@ class DoctorController extends Controller
 
         DB::transaction(function () use ($doctor, $name) {
             $user = $doctor->user;
+            if ($doctor->photo && Storage::disk('public')->exists($doctor->photo)) {
+                Storage::disk('public')->delete($doctor->photo);
+            }
             $doctor->schedules()->delete();
             $doctor->delete();
             if ($user) {

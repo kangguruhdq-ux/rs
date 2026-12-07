@@ -10,6 +10,7 @@ use App\Services\LaboratoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class LaboratoryController extends Controller
@@ -80,11 +81,27 @@ class LaboratoryController extends Controller
         }
     }
 
+    public function downloadAttachment(LabOrder $labOrder): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $result = $labOrder->result;
+        if (! $result || ! $result->attachment_path || ! \Illuminate\Support\Facades\Storage::disk('local')->exists($result->attachment_path)) {
+            abort(404, 'Lampiran hasil laboratorium tidak ditemukan.');
+        }
+
+        $extension = pathinfo($result->attachment_path, PATHINFO_EXTENSION);
+        $filename = "Hasil-Lab-{$labOrder->order_number}.{$extension}";
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($result->attachment_path, $filename);
+    }
+
     public function destroy(LabOrder $labOrder): RedirectResponse
     {
         $orderNumber = $labOrder->order_number;
 
         if ($labOrder->result) {
+            if ($labOrder->result->attachment_path && Storage::disk('local')->exists($labOrder->result->attachment_path)) {
+                Storage::disk('local')->delete($labOrder->result->attachment_path);
+            }
             $labOrder->result->items()->delete();
             $labOrder->result->delete();
         }

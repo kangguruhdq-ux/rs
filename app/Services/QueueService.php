@@ -25,6 +25,7 @@ class QueueService
                 ->whereDate('queue_date', $today)
                 ->where('status', Queue::STATUS_WAITING)
                 ->lockForUpdate()
+                ->orderByRaw("CASE WHEN priority_type IS NOT NULL AND priority_type != '' THEN 0 ELSE 1 END")
                 ->orderBy('sequence', 'asc');
 
             if ($doctor) {
@@ -148,6 +149,63 @@ class QueueService
             }
 
             AuditLog::record('QUEUE_SKIPPED', $locked, ['status' => $oldStatus], ['status' => Queue::STATUS_SKIPPED], $actor->id);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Set clinical or demographic priority (e.g. Geriatric, Disability, Emergency Triage)
+     */
+    public function markPriority(Queue $queue, string $priorityType, string $reason, User $actor): Queue
+    {
+        return DB::transaction(function () use ($queue, $priorityType, $reason, $actor) {
+            $locked = Queue::where('id', $queue->id)->lockForUpdate()->firstOrFail();
+
+            $oldPriority = $locked->priority_type;
+            $locked->update([
+                'priority_type' => strtoupper($priorityType),
+                'priority_reason' => $reason,
+                'priority_authorized_by' => $actor->id,
+                'priority_authorized_at' => now(),
+            ]);
+
+            AuditLog::record('QUEUE_PRIORITY_ASSIGNED', $locked, [
+                'priority_type' => $oldPriority,
+            ], [
+                'priority_type' => strtoupper($priorityType),
+                'priority_reason' => $reason,
+                'authorized_by' => $actor->id,
+            ], $actor->id);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Mark patient as explicit NO_SHOW with auditable reason
+     */
+    public function markNoShow(Queue $queue, string $reason, User $actor): Queue
+    {
+        return DB::transaction(function () use ($queue, $reason, $actor) {
+            $locked = Queue::where('id', $queue->id)->lockForUpdate()->firstOrFail();
+
+            $oldStatus = $locked->status;
+            $locked->update([
+                'status' => Queue::STATUS_NO_SHOW,
+            ]);
+
+            if ($locked->appointment) {
+                $locked->appointment->update([
+                    'status' => Appointment::STATUS_NO_SHOW,
+                    'cancellation_reason' => "Pasien Tidak Hadir (No-Show): {$reason}",
+                ]);
+            }
+
+            AuditLog::record('QUEUE_MARKED_NO_SHOW', $locked, ['status' => $oldStatus], [
+                'status' => Queue::STATUS_NO_SHOW,
+                'reason' => $reason,
+            ], $actor->id);
 
             return $locked;
         });

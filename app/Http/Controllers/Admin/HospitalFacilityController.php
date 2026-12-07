@@ -41,7 +41,7 @@ class HospitalFacilityController extends Controller
             'description' => ['nullable', 'string'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:25600'],
         ]);
 
         $photoPath = null;
@@ -60,6 +60,10 @@ class HospitalFacilityController extends Controller
 
         AuditLog::record('FACILITY_CREATED', $facility, null, ['name' => $facility->name], Auth::id());
 
+        if ($request->input('redirect_to') === 'web-settings') {
+            return redirect()->route('admin.web-settings.index', ['tab' => 'special_pages'])->with('success', "Fasilitas {$facility->name} berhasil ditambahkan.");
+        }
+
         return redirect()->route('admin.facilities.index')->with('success', "Fasilitas {$facility->name} berhasil ditambahkan.");
     }
 
@@ -76,7 +80,7 @@ class HospitalFacilityController extends Controller
             'description' => ['nullable', 'string'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:25600'],
         ]);
 
         $photoPath = $facility->photo;
@@ -103,10 +107,14 @@ class HospitalFacilityController extends Controller
 
         AuditLog::record('FACILITY_UPDATED', $facility, null, ['name' => $facility->name], Auth::id());
 
+        if ($request->input('redirect_to') === 'web-settings') {
+            return redirect()->route('admin.web-settings.index', ['tab' => 'special_pages'])->with('success', "Fasilitas {$facility->name} berhasil diperbarui.");
+        }
+
         return redirect()->route('admin.facilities.index')->with('success', "Fasilitas {$facility->name} berhasil diperbarui.");
     }
 
-    public function destroy(HospitalFacility $facility): RedirectResponse
+    public function destroy(Request $request, HospitalFacility $facility): RedirectResponse
     {
         $name = $facility->name;
         if ($facility->photo && Storage::disk('public')->exists($facility->photo)) {
@@ -116,6 +124,10 @@ class HospitalFacilityController extends Controller
         $facility->delete();
 
         AuditLog::record('FACILITY_DELETED', null, null, ['name' => $name], Auth::id());
+
+        if ($request->input('redirect_to') === 'web-settings') {
+            return redirect()->route('admin.web-settings.index', ['tab' => 'special_pages'])->with('success', "Fasilitas {$name} berhasil dihapus.");
+        }
 
         return redirect()->route('admin.facilities.index')->with('success', "Fasilitas {$name} berhasil dihapus.");
     }

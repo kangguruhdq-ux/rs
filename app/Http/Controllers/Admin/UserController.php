@@ -53,6 +53,8 @@ class UserController extends Controller
                 User::ROLE_NURSE,
                 User::ROLE_PHARMACY,
                 User::ROLE_LABORATORY,
+                User::ROLE_RADIOLOGY,
+                User::ROLE_CASHIER,
                 User::ROLE_REGISTRATION,
             ])->count(),
         ];
@@ -69,6 +71,8 @@ class UserController extends Controller
             User::ROLE_NURSE => 'Perawat / Rawat Inap',
             User::ROLE_PHARMACY => 'Apoteker / Farmasi',
             User::ROLE_LABORATORY => 'Petugas Laboratorium',
+            User::ROLE_RADIOLOGY => 'Petugas Radiologi & Imaging',
+            User::ROLE_CASHIER => 'Petugas Kasir & Pembayaran',
             User::ROLE_REGISTRATION => 'Petugas Pendaftaran & Loket',
             User::ROLE_PATIENT => 'Pasien Publik',
         ];
@@ -83,7 +87,7 @@ class UserController extends Controller
             'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:20'],
-            'role' => ['required', 'in:SUPER_ADMIN,ADMIN,DOCTOR,NURSE,PHARMACY,LABORATORY,REGISTRATION,PATIENT'],
+            'role' => ['required', 'in:SUPER_ADMIN,ADMIN,DOCTOR,NURSE,PHARMACY,LABORATORY,RADIOLOGY,CASHIER,REGISTRATION,PATIENT'],
             'password' => ['required', 'string', 'min:8'],
             'is_suspended' => ['nullable', 'boolean'],
             'suspension_reason' => ['nullable', 'string', 'max:255'],
@@ -126,6 +130,8 @@ class UserController extends Controller
             User::ROLE_NURSE => 'Perawat / Rawat Inap',
             User::ROLE_PHARMACY => 'Apoteker / Farmasi',
             User::ROLE_LABORATORY => 'Petugas Laboratorium',
+            User::ROLE_RADIOLOGY => 'Petugas Radiologi & Imaging',
+            User::ROLE_CASHIER => 'Petugas Kasir & Pembayaran',
             User::ROLE_REGISTRATION => 'Petugas Pendaftaran & Loket',
             User::ROLE_PATIENT => 'Pasien Publik',
         ];
@@ -140,7 +146,7 @@ class UserController extends Controller
             'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:20'],
-            'role' => ['required', 'in:SUPER_ADMIN,ADMIN,DOCTOR,NURSE,PHARMACY,LABORATORY,REGISTRATION,PATIENT'],
+            'role' => ['required', 'in:SUPER_ADMIN,ADMIN,DOCTOR,NURSE,PHARMACY,LABORATORY,RADIOLOGY,CASHIER,REGISTRATION,PATIENT'],
             'password' => ['nullable', 'string', 'min:8'],
             'is_suspended' => ['nullable', 'boolean'],
             'suspension_reason' => ['nullable', 'string', 'max:255'],
@@ -274,6 +280,9 @@ class UserController extends Controller
             if ($user->doctor) {
                 $user->doctor->schedules()->delete();
                 $user->doctor->delete();
+            }
+            if ($user->staff) {
+                $user->staff->delete();
             }
             $user->delete();
             AuditLog::record('USER_DELETED', null, ['username' => $username, 'name' => $name], null, $actor->id);

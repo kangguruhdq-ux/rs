@@ -1,6 +1,6 @@
 @extends('layouts.portal')
 
-@section('title', 'Detail Resep #' . $prescription->prescription_code)
+@section('title', 'Detail Resep #' . ($prescription->prescription_number ?? $prescription->prescription_code))
 @section('page-title', 'Detail Resep Obat')
 
 @section('content')
@@ -16,7 +16,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Kode Resep Elektronik</span>
-                <h2 class="text-2xl font-black font-mono text-slate-900">{{ $prescription->prescription_code }}</h2>
+                <h2 class="text-2xl font-black font-mono text-slate-900">{{ $prescription->prescription_number ?? $prescription->prescription_code }}</h2>
             </div>
             <div class="sm:text-right">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Status Penyerahan Obat</span>

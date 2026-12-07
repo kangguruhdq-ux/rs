@@ -89,4 +89,9 @@ class Prescription extends Model
     {
         return (float) $this->items->sum('total_price');
     }
+
+    public function getPrescriptionCodeAttribute(): ?string
+    {
+        return $this->prescription_number;
+    }
 }

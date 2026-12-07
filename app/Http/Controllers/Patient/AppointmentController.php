@@ -71,14 +71,21 @@ class AppointmentController extends Controller
             ->first();
 
         if (! $schedule) {
+            $alternatives = $this->getAlternativeDates($doctorId, $clinicId, $carbonDate);
             return response()->json([
                 'success' => false,
-                'message' => 'Dokter tidak memiliki jadwal praktek pada hari ini. Silakan pilih tanggal lain.',
+                'message' => 'Dokter tidak memiliki jadwal praktek pada hari ini. Silakan pilih tanggal rekomendasi di bawah:',
                 'slots' => [],
+                'alternative_dates' => $alternatives,
             ]);
         }
 
         $slotData = $schedule->getSlotsForDate($dateStr);
+
+        $alternatives = [];
+        if ($slotData['quota_reached']) {
+            $alternatives = $this->getAlternativeDates($doctorId, $clinicId, $carbonDate);
+        }
 
         return response()->json([
             'success' => true,
@@ -88,7 +95,61 @@ class AppointmentController extends Controller
             'quota_remaining' => $slotData['quota_remaining'],
             'quota_reached' => $slotData['quota_reached'],
             'slots' => $slotData['slots'],
+            'alternative_dates' => $alternatives,
         ]);
+    }
+
+    protected function getAlternativeDates(int $doctorId, int $clinicId, Carbon $startDate, int $limit = 4): array
+    {
+        $alternatives = [];
+        $schedules = DoctorSchedule::where('doctor_id', $doctorId)
+            ->where('clinic_id', $clinicId)
+            ->where('status', 'ACTIVE')
+            ->get();
+
+        if ($schedules->isEmpty()) {
+            return [];
+        }
+
+        $dayNamesIndo = [
+            0 => 'Minggu', 1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu',
+            4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu'
+        ];
+        $monthNamesIndo = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+            7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+        ];
+
+        for ($i = 1; $i <= 28; $i++) {
+            $candidateDate = $startDate->copy()->addDays($i);
+            $candDayOfWeek = $candidateDate->dayOfWeek;
+
+            $matchingSchedule = $schedules->firstWhere('day_of_week', $candDayOfWeek);
+            if ($matchingSchedule) {
+                $candDateStr = $candidateDate->format('Y-m-d');
+                $candidateSlotData = $matchingSchedule->getSlotsForDate($candDateStr);
+
+                if (! $candidateSlotData['quota_reached'] && $candidateSlotData['quota_remaining'] > 0) {
+                    $dayName = $dayNamesIndo[$candDayOfWeek] ?? '';
+                    $monthName = $monthNamesIndo[$candidateDate->month] ?? '';
+                    $formattedDate = "{$dayName}, {$candidateDate->day} {$monthName} {$candidateDate->year}";
+
+                    $alternatives[] = [
+                        'date' => $candDateStr,
+                        'formatted_date' => $formattedDate,
+                        'time' => substr($matchingSchedule->start_time, 0, 5) . ' - ' . substr($matchingSchedule->end_time, 0, 5) . ' WIB',
+                        'quota_remaining' => $candidateSlotData['quota_remaining'],
+                        'quota' => $candidateSlotData['quota'],
+                    ];
+
+                    if (count($alternatives) >= $limit) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        return $alternatives;
     }
 
     public function store(CreateAppointmentRequest $request): RedirectResponse

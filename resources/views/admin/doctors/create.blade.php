@@ -4,23 +4,36 @@
 @section('page-title', 'Tambah Dokter Spesialis')
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6">
+<div class="max-w-5xl mx-auto space-y-4">
     <div>
         <a href="{{ route('admin.doctors.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors">
-            &larr; Kembali ke Daftar Dokter
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Kembali ke Daftar Dokter
         </a>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="p-6 sm:p-8 border-b border-slate-100">
-            <h2 class="text-xl font-bold text-slate-900">Registrasi Dokter Spesialis Baru</h2>
-            <p class="text-xs text-slate-500 mt-1">Akun login portal dokter akan dibuat secara otomatis bersamaan dengan data profil klinis.</p>
+        {{-- Compact Action Header --}}
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/60">
+            <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Registrasi Dokter Spesialis Baru</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Akun login portal dokter akan dibuat secara otomatis bersamaan dengan data profil klinis.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('admin.doctors.index') }}" class="px-3.5 py-1.5 border border-slate-300 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white transition-colors">
+                    Batal
+                </a>
+                <button type="submit" form="doctor-form" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition-colors shadow-xs flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    Simpan
+                </button>
+            </div>
         </div>
 
         @if($errors->any())
-            <div class="m-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">
+            <div class="m-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">
                 <strong class="font-bold block mb-1">Gagal Menyimpan Dokter:</strong>
-                <ul class="list-disc pl-5 space-y-1 text-xs">
+                <ul class="list-disc pl-4 space-y-0.5">
                     @foreach($errors->all() as $err)
                         <li>{{ $err }}</li>
                     @endforeach
@@ -28,59 +41,65 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('admin.doctors.store') }}" enctype="multipart/form-data" x-data="{ photoPreview: null }" class="p-6 sm:p-8 space-y-6">
+        <form id="doctor-form" method="POST" action="{{ route('admin.doctors.store') }}" enctype="multipart/form-data" x-data="{ photoPreview: null, showPw: false }" class="p-4 sm:p-5 space-y-5">
             @csrf
 
-            <!-- Akun Pengguna -->
+            <!-- Section 1: Akun Pengguna -->
             <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Informasi Akun Portal</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <h3 class="text-[11px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg mb-3 inline-block">1. Akun Portal Dokter</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div class="sm:col-span-2">
+                        <label for="name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
                             Nama Lengkap & Gelar <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" id="name" name="name" value="{{ old('name') }}" required placeholder="Cth: dr. Budi Santoso, Sp.PD" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="text" id="name" name="name" value="{{ old('name') }}" required placeholder="Cth: dr. Budi Santoso, Sp.PD" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
                     </div>
 
                     <div>
-                        <label for="username" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        <label for="username" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
                             Username Login <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" id="username" name="username" value="{{ old('username') }}" required placeholder="dr_budi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="text" id="username" name="username" value="{{ old('username') }}" required placeholder="dr_budi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-teal-500 outline-hidden">
                     </div>
 
                     <div>
-                        <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                            Email Resmi <span class="text-red-500">*</span>
+                        <label for="phone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                            Nomor HP Pasien/WA <span class="text-red-500">*</span>
                         </label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="dr.budi@neoshospital.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
-                    </div>
-
-                    <div>
-                        <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                            Password Akun <span class="text-red-500">*</span>
-                        </label>
-                        <input type="password" id="password" name="password" required minlength="8" placeholder="Minimal 8 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" required placeholder="081234567890" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-teal-500 outline-hidden">
                     </div>
 
                     <div class="sm:col-span-2">
-                        <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                            Nomor HP / WhatsApp <span class="text-red-500">*</span>
+                        <label for="email" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                            Email Resmi <span class="text-red-500">*</span>
                         </label>
-                        <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" required placeholder="081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="dr.budi@neoshospital.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="password" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                            Password Akun <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input :type="showPw ? 'text' : 'password'" id="password" name="password" required minlength="8" placeholder="Minimal 8 karakter..." class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-teal-500 outline-hidden">
+                            <button type="button" @click="showPw = !showPw" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition" tabindex="-1">
+                                <svg x-show="!showPw" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                <svg x-show="showPw" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Profil Medis -->
-            <div class="pt-6 border-t border-slate-100">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Profil Medis & Lisensi</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Section 2: Profil Medis -->
+            <div class="pt-4 border-t border-slate-100">
+                <h3 class="text-[11px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg mb-3 inline-block">2. Profil Medis & Lisensi</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div>
-                        <label for="clinic_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        <label for="clinic_id" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
                             Poliklinik Penempatan <span class="text-red-500">*</span>
                         </label>
-                        <select id="clinic_id" name="clinic_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden bg-white">
+                        <select id="clinic_id" name="clinic_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden bg-white">
                             <option value="">-- Pilih Poliklinik --</option>
                             @foreach($clinics as $c)
                                 <option value="{{ $c->id }}" {{ old('clinic_id') == $c->id ? 'selected' : '' }}>{{ $c->name }} ({{ $c->code }})</option>
@@ -89,74 +108,89 @@
                     </div>
 
                     <div>
-                        <label for="specialization" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        <label for="specialization" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
                             Spesialisasi <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" id="specialization" name="specialization" value="{{ old('specialization') }}" required placeholder="Cth: Spesialis Penyakit Dalam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="text" id="specialization" name="specialization" value="{{ old('specialization') }}" required placeholder="Cth: Spesialis Penyakit Dalam" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
                     </div>
 
                     <div>
-                        <label for="license_number" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                            Nomor SIP (Surat Izin Praktik) <span class="text-red-500">*</span>
+                        <label for="license_number" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                            Nomor SIP <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" id="license_number" name="license_number" value="{{ old('license_number') }}" required placeholder="Cth: 503/SIP/2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="text" id="license_number" name="license_number" value="{{ old('license_number') }}" required placeholder="503/SIP.DS/001/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-teal-500 outline-hidden">
                     </div>
 
                     <div>
-                        <label for="status" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        <label for="status" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
                             Status Praktik <span class="text-red-500">*</span>
                         </label>
-                        <select id="status" name="status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden bg-white">
+                        <select id="status" name="status" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden bg-white">
                             <option value="ACTIVE" {{ old('status', 'ACTIVE') == 'ACTIVE' ? 'selected' : '' }}>ACTIVE (Aktif Praktik)</option>
                             <option value="ON_LEAVE" {{ old('status') == 'ON_LEAVE' ? 'selected' : '' }}>ON_LEAVE (Cuti)</option>
                             <option value="INACTIVE" {{ old('status') == 'INACTIVE' ? 'selected' : '' }}>INACTIVE (Non-Aktif)</option>
                         </select>
                     </div>
 
-                    <div class="sm:col-span-2">
-                        <label for="education" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <label for="education" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
                             Riwayat Pendidikan Kedokteran
                         </label>
-                        <input type="text" id="education" name="education" value="{{ old('education') }}" placeholder="Cth: FK Universitas Indonesia, Sp.PD FKUI" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                        <input type="text" id="education" name="education" value="{{ old('education') }}" placeholder="Cth: Fakultas Kedokteran UI (2010), Spesialis Penyakit Dalam UNAIR (2016)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
                     </div>
 
-                    <div class="sm:col-span-2">
-                        <label for="biography" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    <div class="sm:col-span-2 lg:col-span-2">
+                        <label for="motto" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                            Motto / Prinsip Praktik Dokter
+                        </label>
+                        <input type="text" id="motto" name="motto" value="{{ old('motto') }}" placeholder="Cth: Kesembuhan dan kepuasan pasien adalah komitmen utama kami." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-2">
+                        <label for="schedule_note" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                            Keterangan Jadwal Praktik
+                        </label>
+                        <input type="text" id="schedule_note" name="schedule_note" value="{{ old('schedule_note', 'Jadwal sewaktu - waktu berubah. Info lebih lanjut silahkan hubungi bagian Pendaftaran.') }}" placeholder="Jadwal sewaktu - waktu berubah. Info lebih lanjut silahkan hubungi bagian Pendaftaran." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <label for="biography" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
                             Biografi Singkat Dokter
                         </label>
-                        <textarea id="biography" name="biography" rows="3" placeholder="Profil pengalaman klinis dokter..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">{{ old('biography') }}</textarea>
+                        <textarea id="biography" name="biography" rows="2" placeholder="Pengalaman klinis, bidang minat khusus..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">{{ old('biography') }}</textarea>
                     </div>
 
-                    <div class="sm:col-span-2 pt-2">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                            Foto Profil Dokter (Opsional)
+                    <div class="sm:col-span-2 lg:col-span-4 pt-1">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                            Foto Profil Dokter
                         </label>
                         <div class="flex items-center gap-4">
-                            <div class="w-20 h-20 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+                            <div class="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
                                 <template x-if="photoPreview">
                                     <img :src="photoPreview" class="w-full h-full object-cover">
                                 </template>
                                 <template x-if="!photoPreview">
-                                    <svg class="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                    </svg>
+                                    <div class="text-center p-1">
+                                        <svg class="w-6 h-6 text-slate-300 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                    </div>
                                 </template>
                             </div>
-                            <div class="flex-1">
-                                <input type="file" id="photo" name="photo" accept="image/*" @change="const file = $event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = (e) => { photoPreview = e.target.result; }; reader.readAsDataURL(file); }" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
-                                <p class="text-[11px] text-slate-400 mt-1">Format: JPG, PNG, WEBP. Maksimal 2MB. Otomatis tampil di web publik & kartu dokter.</p>
+                            <div class="flex-1 space-y-1">
+                                <input type="file" id="photo" name="photo" accept="image/*" @change="const file = $event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = (e) => { photoPreview = e.target.result; }; reader.readAsDataURL(file); }" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
+                                <p class="text-[10px] text-slate-400">Format: JPG, PNG, WEBP. Maksimal 2MB.</p>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a href="{{ route('admin.doctors.index') }}" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50">
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                <a href="{{ route('admin.doctors.index') }}" class="px-3.5 py-1.5 border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-colors">
                     Batal
                 </a>
-                <button type="submit" class="px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition-colors shadow-xs">
-                    Simpan Akun & Profil Dokter
+                <button type="submit" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition-colors shadow-xs flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    Simpan Dokter Baru
                 </button>
             </div>
         </form>

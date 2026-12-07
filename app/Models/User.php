@@ -20,6 +20,8 @@ class User extends Authenticatable
     public const ROLE_REGISTRATION = 'REGISTRATION';
     public const ROLE_PHARMACY = 'PHARMACY';
     public const ROLE_LABORATORY = 'LABORATORY';
+    public const ROLE_RADIOLOGY = 'RADIOLOGY';
+    public const ROLE_CASHIER = 'CASHIER';
     public const ROLE_ADMIN = 'ADMIN';
     public const ROLE_SUPER_ADMIN = 'SUPER_ADMIN';
 
@@ -107,6 +109,16 @@ class User extends Authenticatable
         return $this->role === self::ROLE_LABORATORY;
     }
 
+    public function isRadiology(): bool
+    {
+        return $this->role === self::ROLE_RADIOLOGY;
+    }
+
+    public function isCashier(): bool
+    {
+        return $this->role === self::ROLE_CASHIER;
+    }
+
     public function isPatient(): bool
     {
         return $this->role === self::ROLE_PATIENT;
@@ -123,6 +135,11 @@ class User extends Authenticatable
         }
 
         return $this->role === $roles;
+    }
+
+    public function hasAnyRole(array $roles): bool
+    {
+        return $this->hasRole($roles);
     }
 
     public function hasPermission(string $permissionSlug): bool

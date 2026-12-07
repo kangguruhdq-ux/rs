@@ -56,6 +56,29 @@ class UserCrudAndBethesdaFeaturesTest extends TestCase
         $responseAlias->assertStatus(200);
     }
 
+    public function test_superadmin_can_update_settings_via_put_request(): void
+    {
+        $payload = [
+            'hospital_name' => 'NEOS HOSPITAL',
+            'hospital_tagline' => 'Pelayanan Kesehatan Terpercaya, Modern, dan Berkeadaban',
+            'hospital_description' => 'Rumah sakit rujukan terpercaya.',
+            'primary_color' => '#0d9488',
+            'default_consultation_fee' => '150000',
+            'hospital_address' => 'Jl. Merdeka Sehat No. 128, Jakarta Pusat, DKI Jakarta 10110',
+            'hospital_phone' => '(021) 555-0199',
+            'hospital_email' => 'info@neoshospital.com',
+            'emergency_phone' => '(021) 555-0119',
+            'emergency_whatsapp' => '+628119119119',
+        ];
+
+        $response = $this->actingAs($this->superAdmin)->put('/superadmin/settings', $payload);
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->assertEquals('NEOS HOSPITAL', \App\Models\Setting::get('hospital_name'));
+        $this->assertEquals('#0d9488', \App\Models\Setting::get('primary_color'));
+    }
+
     public function test_superadmin_can_clear_audit_logs(): void
     {
         AuditLog::create([
@@ -352,5 +375,263 @@ class UserCrudAndBethesdaFeaturesTest extends TestCase
         $responseSched->assertStatus(200);
         $responseSched->assertSee('dr. Andreas Heart, Sp.JP');
         $responseSched->assertSee('Poliklinik Jantung');
+    }
+
+    public function test_admin_can_delete_clinic_without_appointments(): void
+    {
+        $clinic = Clinic::create([
+            'name' => 'Poli Mata Baru',
+            'code' => 'MTA',
+            'slug' => 'poli-mata-baru',
+            'queue_prefix' => 'M',
+            'consultation_duration' => 15,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->admin)->delete(route('admin.clinics.destroy', $clinic));
+        $response->assertRedirect(route('admin.clinics.index'));
+        $this->assertDatabaseMissing('clinics', ['id' => $clinic->id]);
+    }
+
+    public function test_admin_can_delete_doctor_schedule(): void
+    {
+        $clinic = Clinic::create([
+            'name' => 'Poli THT',
+            'code' => 'THT',
+            'slug' => 'poli-tht',
+            'queue_prefix' => 'T',
+            'consultation_duration' => 15,
+            'is_active' => true,
+        ]);
+        $docUser = User::create([
+            'name' => 'dr. Budi THT, Sp.THT-KL',
+            'username' => 'dr_buditht',
+            'email' => 'buditht@example.com',
+            'password' => Hash::make('Password123!'),
+            'role' => User::ROLE_DOCTOR,
+            'is_suspended' => false,
+        ]);
+        $doctor = Doctor::create([
+            'user_id' => $docUser->id,
+            'clinic_id' => $clinic->id,
+            'doctor_number' => 'DOC-THT-001',
+            'full_name' => 'dr. Budi THT, Sp.THT-KL',
+            'specialization' => 'Spesialis THT',
+            'license_number' => 'SIP-THT-001',
+            'status' => 'ACTIVE',
+        ]);
+        $schedule = DoctorSchedule::create([
+            'doctor_id' => $doctor->id,
+            'clinic_id' => $clinic->id,
+            'day_of_week' => 2,
+            'start_time' => '09:00:00',
+            'end_time' => '13:00:00',
+            'quota' => 15,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->admin)->delete(route('admin.schedules.destroy', $schedule));
+        $response->assertRedirect(route('admin.schedules.index'));
+        $this->assertDatabaseMissing('doctor_schedules', ['id' => $schedule->id]);
+    }
+
+    public function test_admin_can_crud_hospital_agendas(): void
+    {
+        // 1. Store
+        $responseStore = $this->actingAs($this->admin)->post(route('admin.agendas.store'), [
+            'title' => 'Bakti Sosial & Donor Darah PMI',
+            'category' => 'Donor Darah',
+            'event_date' => now()->addDays(5)->format('Y-m-d'),
+            'start_time' => '08:00',
+            'end_time' => '12:00',
+            'location' => 'Auditorium Lantai 2',
+            'speaker' => 'PMI Cabang Utama',
+            'quota' => 100,
+            'is_free' => '1',
+            'description' => 'Aksi donor darah berkala untuk pemenuhan stok lab dan darah transfusi rumah sakit.',
+            'is_active' => '1',
+        ]);
+
+        $responseStore->assertRedirect(route('admin.agendas.index'));
+        $this->assertDatabaseHas('hospital_agendas', [
+            'title' => 'Bakti Sosial & Donor Darah PMI',
+            'category' => 'Donor Darah',
+        ]);
+
+        $agenda = \App\Models\HospitalAgenda::where('title', 'Bakti Sosial & Donor Darah PMI')->first();
+
+        // 2. Edit & Update
+        $responseEdit = $this->actingAs($this->admin)->get(route('admin.agendas.edit', $agenda));
+        $responseEdit->assertStatus(200);
+
+        $responseUpdate = $this->actingAs($this->admin)->put(route('admin.agendas.update', $agenda), [
+            'title' => 'Bakti Sosial & Donor Darah PMI Terpadu',
+            'category' => 'Donor Darah',
+            'event_date' => now()->addDays(5)->format('Y-m-d'),
+            'start_time' => '08:30',
+            'end_time' => '12:30',
+            'location' => 'Auditorium Utama',
+            'quota' => 120,
+            'is_free' => '1',
+            'description' => 'Deskripsi agenda terupdate.',
+            'is_active' => '1',
+        ]);
+        $responseUpdate->assertRedirect(route('admin.agendas.index'));
+        $agenda->refresh();
+        $this->assertEquals('Bakti Sosial & Donor Darah PMI Terpadu', $agenda->title);
+        $this->assertEquals(120, $agenda->quota);
+
+        // 3. Destroy
+        $responseDelete = $this->actingAs($this->admin)->delete(route('admin.agendas.destroy', $agenda));
+        $responseDelete->assertRedirect(route('admin.agendas.index'));
+        $this->assertDatabaseMissing('hospital_agendas', ['id' => $agenda->id]);
+    }
+
+    public function test_admin_can_crud_insurance_partners(): void
+    {
+        // 1. Store
+        $responseStore = $this->actingAs($this->admin)->post(route('admin.partners.store'), [
+            'name' => 'Asuransi Sehat Utama',
+            'type' => 'ASURANSI',
+            'claim_system' => 'Cashless',
+            'contact_number' => '021-12345678',
+            'website' => 'https://sehatutama.com',
+            'description' => 'Mencakup rawat jalan spesialis dan rawat inap kelas VIP.',
+            'sort_order' => 5,
+            'is_active' => '1',
+        ]);
+
+        $responseStore->assertRedirect(route('admin.partners.index'));
+        $this->assertDatabaseHas('insurance_partners', [
+            'name' => 'Asuransi Sehat Utama',
+            'type' => 'ASURANSI',
+            'claim_system' => 'Cashless',
+        ]);
+
+        $partner = \App\Models\InsurancePartner::where('name', 'Asuransi Sehat Utama')->first();
+
+        // 2. Edit & Update
+        $responseEdit = $this->actingAs($this->admin)->get(route('admin.partners.edit', $partner));
+        $responseEdit->assertStatus(200);
+
+        $responseUpdate = $this->actingAs($this->admin)->put(route('admin.partners.update', $partner), [
+            'name' => 'Asuransi Sehat Utama Prima',
+            'type' => 'KORPORASI',
+            'claim_system' => 'Cashless & Reimbursement',
+            'sort_order' => 1,
+            'is_active' => '1',
+        ]);
+        $responseUpdate->assertRedirect(route('admin.partners.index'));
+        $partner->refresh();
+        $this->assertEquals('Asuransi Sehat Utama Prima', $partner->name);
+        $this->assertEquals('KORPORASI', $partner->type);
+        $this->assertEquals('Cashless & Reimbursement', $partner->claim_system);
+
+        // 3. Destroy
+        $responseDelete = $this->actingAs($this->admin)->delete(route('admin.partners.destroy', $partner));
+        $responseDelete->assertRedirect(route('admin.partners.index'));
+        $this->assertDatabaseMissing('insurance_partners', ['id' => $partner->id]);
+    }
+
+    public function test_all_bethesda_inspired_public_pages_and_api(): void
+    {
+        // Setup Agenda
+        $agenda = \App\Models\HospitalAgenda::create([
+            'title' => 'Webinar Pencegahan Stroke Usia Muda',
+            'slug' => 'webinar-pencegahan-stroke-usia-muda',
+            'category' => 'Webinar Medis',
+            'event_date' => now()->addDays(10),
+            'start_time' => '10:00',
+            'end_time' => '12:00',
+            'location' => 'Zoom Cloud Meeting',
+            'speaker' => 'dr. Spesialis Neurologi',
+            'quota' => 200,
+            'is_free' => true,
+            'description' => 'Seminar virtual mengenai gejala awal stroke dan pencegahannya.',
+            'is_active' => true,
+        ]);
+
+        // Setup Partner
+        \App\Models\InsurancePartner::create([
+            'name' => 'BPJS Kesehatan',
+            'type' => 'BPJS',
+            'claim_system' => 'Cashless',
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        // Setup Medicine
+        \App\Models\Medicine::create([
+            'sku' => 'MED-TST-001',
+            'name' => 'Paracetamol 500mg',
+            'category' => 'Analgesik & Antipiretik',
+            'unit' => 'Tablet',
+            'price' => 5000,
+            'stock' => 100,
+            'minimum_stock' => 10,
+            'is_active' => true,
+        ]);
+
+        // 1. Homepage
+        $resHome = $this->get(route('home'));
+        $resHome->assertStatus(200);
+        $resHome->assertSee('Center of Excellence');
+        $resHome->assertSee('Webinar Pencegahan Stroke');
+        $resHome->assertSee('BPJS Kesehatan');
+
+        // 2. Sejarah RS
+        $resHist = $this->get(route('history'));
+        $resHist->assertStatus(200);
+        $resHist->assertSee('Kilas Sejarah Pendirian');
+
+        // 3. Center of Excellence
+        $resExcel = $this->get(route('center-of-excellence'));
+        $resExcel->assertStatus(200);
+        $resExcel->assertSee('Pusat Jantung', false);
+        $resExcel->assertSee('Stroke Center', false);
+
+        // 4. Katalog Obat (PIO)
+        $resMeds = $this->get(route('medicines.index'));
+        $resMeds->assertStatus(200);
+        $resMeds->assertSee('Paracetamol 500mg');
+
+        // 5. Agenda & Kegiatan
+        $resAgendas = $this->get(route('agendas.index'));
+        $resAgendas->assertStatus(200);
+        $resAgendas->assertSee('Webinar Pencegahan Stroke Usia Muda');
+
+        // 6. Agenda Detail
+        $resAgendaDetail = $this->get(route('agendas.show', $agenda->slug));
+        $resAgendaDetail->assertStatus(200);
+        $resAgendaDetail->assertSee('Webinar Pencegahan Stroke Usia Muda');
+
+        // 7. Tata Tertib & Jam Besuk
+        $resVisit = $this->get(route('visiting-hours'));
+        $resVisit->assertStatus(200);
+        $resVisit->assertSee('Jadwal Kunjungan Pasien', false);
+
+        // 8. Alur Pelayanan Pasien
+        $resFlow = $this->get(route('patient-flow'));
+        $resFlow->assertStatus(200);
+        $resFlow->assertSee('Alur Pelayanan', false);
+
+        // 9. Rekanan Asuransi & BPJS
+        $resPartners = $this->get(route('partners.index'));
+        $resPartners->assertStatus(200);
+        $resPartners->assertSee('BPJS Kesehatan');
+
+        // 10. Global Search API Endpoint
+        $resSearch = $this->get('/api/search/global?q=Paracetamol');
+        $resSearch->assertStatus(200);
+        $resSearch->assertJsonStructure([
+            'doctors',
+            'clinics',
+            'medicines',
+            'mcu',
+            'articles',
+        ]);
+        $json = $resSearch->json();
+        $this->assertNotEmpty($json['medicines']);
+        $this->assertEquals('Paracetamol 500mg', $json['medicines'][0]['title']);
     }
 }

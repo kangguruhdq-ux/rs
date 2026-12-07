@@ -37,7 +37,7 @@
                             <tr class="hover:bg-slate-50/60 transition-colors">
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="font-mono font-bold text-xs text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md border border-teal-200">
-                                        {{ $p->prescription_code }}
+                                        {{ $p->prescription_number ?? $p->prescription_code }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">

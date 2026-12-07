@@ -73,6 +73,8 @@ class AuthenticationTest extends TestCase
             User::ROLE_REGISTRATION => '/staff/registration',
             User::ROLE_PHARMACY => '/staff/pharmacy',
             User::ROLE_LABORATORY => '/staff/laboratory',
+            User::ROLE_RADIOLOGY => '/staff/radiology',
+            User::ROLE_CASHIER => '/staff/cashier',
             User::ROLE_ADMIN => '/admin',
             User::ROLE_SUPER_ADMIN => '/admin',
         ];
@@ -97,6 +99,43 @@ class AuthenticationTest extends TestCase
             $this->post('/logout');
             $this->assertGuest();
         }
+    }
+
+    public function test_user_can_login_with_custom_domain_or_role_alias(): void
+    {
+        $radUser = User::create([
+            'name' => 'Radiologi Staf',
+            'username' => 'staff.radiology',
+            'email' => 'radiology@neoshospital.com',
+            'password' => Hash::make('Password123!'),
+            'role' => User::ROLE_RADIOLOGY,
+        ]);
+
+        $cashierUser = User::create([
+            'name' => 'Kasir Staf',
+            'username' => 'staff.cashier',
+            'email' => 'cashier@neoshospital.com',
+            'password' => Hash::make('Password123!'),
+            'role' => User::ROLE_CASHIER,
+        ]);
+
+        // Login using hospital.test email variant
+        $response = $this->post('/login', [
+            'login' => 'staff.radiology@hospital.test',
+            'password' => 'Password123!',
+        ]);
+        $response->assertRedirect('/staff/radiology');
+        $this->assertAuthenticatedAs($radUser);
+        $this->post('/logout');
+
+        // Login cashier using hospital.test email variant
+        $response = $this->post('/login', [
+            'login' => 'staff.cashier@hospital.test',
+            'password' => 'Password123!',
+        ]);
+        $response->assertRedirect('/staff/cashier');
+        $this->assertAuthenticatedAs($cashierUser);
+        $this->post('/logout');
     }
 
     public function test_login_fails_with_invalid_credentials(): void

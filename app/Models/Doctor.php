@@ -17,6 +17,8 @@ class Doctor extends Model
         'license_number',
         'education',
         'biography',
+        'motto',
+        'schedule_note',
         'photo',
         'status',
     ];
@@ -66,6 +68,16 @@ class Doctor extends Model
         return $this->hasMany(Admission::class);
     }
 
+    public function surgeries(): HasMany
+    {
+        return $this->hasMany(Surgery::class);
+    }
+
+    public function doctorVisits(): HasMany
+    {
+        return $this->hasMany(DoctorVisit::class);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('status', 'ACTIVE');
@@ -92,11 +104,50 @@ class Doctor extends Model
         return asset("images/doctor-{$fallback}.jpg");
     }
 
+    public function getEffectiveScheduleNoteAttribute(): string
+    {
+        return $this->schedule_note ?: 'Jadwal sewaktu - waktu berubah. Info lebih lanjut silahkan hubungi bagian Pendaftaran.';
+    }
+
+    public function getWeeklyScheduleMatrixAttribute(): array
+    {
+        $days = [
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+            0 => 'Minggu',
+        ];
+
+        $matrix = [];
+        $schedules = $this->schedules ? $this->schedules->where('status', 'ACTIVE') : collect();
+
+        foreach ($days as $dayNum => $dayName) {
+            $sch = $schedules->firstWhere('day_of_week', $dayNum);
+            if ($sch) {
+                $start = substr($sch->start_time, 0, 5);
+                $end = substr($sch->end_time, 0, 5);
+                $matrix[$dayName] = "{$start} - {$end}";
+            } else {
+                $matrix[$dayName] = '-';
+            }
+        }
+
+        return $matrix;
+    }
+
     public static function generateDoctorNumber(): string
     {
         $prefix = 'DOC-';
-        $latest = static::orderBy('id', 'desc')->first();
-        $next = $latest ? ($latest->id + 1) : 1;
+        $maxNum = 0;
+        foreach (static::pluck('doctor_number') as $num) {
+            if (preg_match('/DOC-(\d+)/', $num, $matches)) {
+                $maxNum = max($maxNum, (int)$matches[1]);
+            }
+        }
+        $next = $maxNum + 1;
         return sprintf('%s%04d', $prefix, $next);
     }
 }

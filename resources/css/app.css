@@ -6,13 +6,39 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 /* ==========================================================================
-   SMOOTH GRADUAL ENTRANCE & SCROLL REVEAL (Anti-Slop / Calibrated Motion)
+   GLOBAL LAYOUT & OVERFLOW SAFEGUARDS
    ========================================================================== */
+html, body {
+    overflow-x: hidden !important;
+    width: 100%;
+    max-width: 100vw;
+    scroll-behavior: smooth;
+}
+
+/* ==========================================================================
+   PAGE TRANSITIONS & SCROLL REVEAL (Ultra-Smooth Hospital Experience)
+   ========================================================================== */
+
+/* Universal Page Entrance Animation */
+@keyframes pageFadeUp {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-entrance {
+    animation: pageFadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 
 /* Universal Scroll Reveal */
 .reveal {
@@ -60,22 +86,6 @@
 .reveal-scale.is-visible {
     opacity: 1;
     transform: scale(1);
-}
-
-/* Page entrance keyframe */
-@keyframes pageFadeUp {
-    0% {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.page-entrance {
-    animation: pageFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Interactive Card Micro-interactions */

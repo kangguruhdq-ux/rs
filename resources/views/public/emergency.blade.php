@@ -32,7 +32,7 @@
 
             <div class="lg:col-span-5">
                 <div class="rounded-3xl overflow-hidden border border-red-700 shadow-2xl relative group">
-                    <img src="{{ asset('images/facility-emergency.jpg') }}" alt="Unit Gawat Darurat" class="w-full h-80 object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="{{ \App\Models\Setting::getEmergencyHeroImageUrl() }}" alt="Unit Gawat Darurat" class="w-full h-80 object-cover group-hover:scale-105 transition-transform duration-500">
                     <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-700 text-xs text-white text-center font-medium">
                         Unit Reaksi Cepat IGD & Ambulans Siaga 24 Jam
                     </div>
@@ -138,7 +138,7 @@
                 </div>
             </div>
             <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-md">
-                <img src="{{ asset('images/facility-ward.jpg') }}" alt="Fasilitas Rumah Sakit" class="w-full h-72 object-cover">
+                <img src="{{ \App\Models\Setting::getEmergencyFacilityImageUrl() }}" alt="Fasilitas Rumah Sakit" class="w-full h-72 object-cover">
             </div>
         </div>
     </div>

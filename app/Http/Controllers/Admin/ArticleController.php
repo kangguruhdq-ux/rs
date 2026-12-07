@@ -48,7 +48,7 @@ class ArticleController extends Controller
             'excerpt' => ['nullable', 'string', 'max:500'],
             'content' => ['required', 'string'],
             'status' => ['required', 'in:DRAFT,PUBLISHED,ARCHIVED'],
-            'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:25600'],
         ]);
 
         $slug = Str::slug($validated['title']);
@@ -97,7 +97,7 @@ class ArticleController extends Controller
             'excerpt' => ['nullable', 'string', 'max:500'],
             'content' => ['required', 'string'],
             'status' => ['required', 'in:DRAFT,PUBLISHED,ARCHIVED'],
-            'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:25600'],
         ]);
 
         $imagePath = $article->featured_image;

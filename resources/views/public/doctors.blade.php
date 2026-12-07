@@ -95,6 +95,12 @@
                                 SIP: {{ $doctor->license_number ?? '-' }}
                             </div>
 
+                            @if($doctor->motto)
+                                <div class="mb-3 px-2.5 py-1.5 rounded-lg bg-amber-50/70 border-l-2 border-amber-500 text-[11px] italic text-amber-900 truncate" title="{{ $doctor->motto }}">
+                                    &ldquo;{{ $doctor->motto }}&rdquo;
+                                </div>
+                            @endif
+
                             <!-- Schedules List -->
                             <div class="border-t border-slate-100 pt-3">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Jadwal Praktik</span>
@@ -122,10 +128,14 @@
 
                         <!-- Card Footer -->
                         <div class="p-6 pt-0 border-t border-slate-100">
-                            <div class="pt-4">
-                                <a href="{{ route('patient.appointments.create', ['doctor_id' => $doctor->id, 'clinic_id' => $doctor->clinic_id]) }}" class="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    Jadwalkan Konsultasi
+                            <div class="pt-4 grid grid-cols-2 gap-2">
+                                <a href="{{ route('doctors.show', $doctor) }}" class="flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    Detail
+                                </a>
+                                <a href="{{ route('patient.appointments.create', ['doctor_id' => $doctor->id, 'clinic_id' => $doctor->clinic_id]) }}" class="flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-colors shadow-2xs">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    Daftar Antrean
                                 </a>
                             </div>
                         </div>

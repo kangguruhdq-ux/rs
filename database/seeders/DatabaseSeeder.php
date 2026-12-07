@@ -76,7 +76,9 @@ class DatabaseSeeder extends Seeder
             ['Perawat', User::ROLE_NURSE, 'Tenaga medis keperawatan dan triage', true],
             ['Petugas Registrasi', User::ROLE_REGISTRATION, 'Petugas loket pendaftaran dan antrean pasien', true],
             ['Petugas Farmasi', User::ROLE_PHARMACY, 'Petugas apotek dan pengelolaan obat', true],
-            ['Petugas Laboratorium', User::ROLE_LABORATORY, 'Petugas analis laboratorium dan radiologi', true],
+            ['Petugas Laboratorium', User::ROLE_LABORATORY, 'Petugas analis laboratorium', true],
+            ['Petugas Radiologi', User::ROLE_RADIOLOGY, 'Petugas radiologi dan diagnostik imaging', true],
+            ['Petugas Kasir', User::ROLE_CASHIER, 'Petugas kasir dan pembayaran loket', true],
             ['Pasien', User::ROLE_PATIENT, 'Pengguna publik / pasien terdaftar', true],
         ];
 
@@ -121,12 +123,18 @@ class DatabaseSeeder extends Seeder
             ['Order Lab', 'laboratory.create', 'laboratory', 'Membuat permintaan uji lab'],
             ['Input Hasil Lab', 'laboratory.update', 'laboratory', 'Mengunggah dan verifikasi hasil lab'],
 
+            // Radiology
+            ['Lihat Radiologi', 'radiology.view', 'radiology', 'Melihat order pemeriksaan radiologi'],
+            ['Input Hasil Radiologi', 'radiology.update', 'radiology', 'Mengisi ekspertise radiologi dan unggah citra'],
+            ['Verifikasi Radiologi', 'radiology.verify', 'radiology', 'Memverifikasi dan mengesahkan hasil radiologi'],
+
             // Inpatient
             ['Kelola Rawat Inap', 'inpatient.manage', 'inpatient', 'Manajemen bangsal, kamar, bed, dan admission'],
 
-            // Billing
+            // Billing & Cashier
             ['Lihat Tagihan', 'billing.view', 'billing', 'Melihat invoice dan pembayaran'],
             ['Kelola Tagihan', 'billing.manage', 'billing', 'Membuat invoice dan mencatat pembayaran'],
+            ['Kelola Kasir', 'cashier.manage', 'billing', 'Menerima pembayaran tunai/non-tunai dan cetak kwitansi'],
 
             // Settings & Master
             ['Kelola Master Data', 'master.manage', 'admin', 'Kelola poli, dokter, jadwal, fasilitas, layanan'],
@@ -153,7 +161,8 @@ class DatabaseSeeder extends Seeder
             'patients.view', 'patients.create', 'patients.update',
             'appointments.view', 'appointments.create', 'appointments.update', 'appointments.cancel',
             'queues.manage', 'prescriptions.view', 'medicines.manage', 'laboratory.view',
-            'inpatient.manage', 'billing.view', 'billing.manage', 'master.manage', 'users.manage', 'settings.manage',
+            'radiology.view', 'radiology.update', 'radiology.verify',
+            'inpatient.manage', 'billing.view', 'billing.manage', 'cashier.manage', 'master.manage', 'users.manage', 'settings.manage',
             'backup.manage', 'audit.view'
         ];
         $roleModels[User::ROLE_ADMIN]->permissions()->sync(
@@ -164,7 +173,8 @@ class DatabaseSeeder extends Seeder
         $doctorPermSlugs = [
             'patients.view', 'appointments.view', 'appointments.update', 'queues.manage',
             'medical_records.view', 'medical_records.create', 'medical_records.update',
-            'prescriptions.view', 'prescriptions.create', 'laboratory.view', 'laboratory.create'
+            'prescriptions.view', 'prescriptions.create', 'laboratory.view', 'laboratory.create',
+            'radiology.view'
         ];
         $roleModels[User::ROLE_DOCTOR]->permissions()->sync(
             collect($doctorPermSlugs)->map(fn($s) => $permissionModels[$s]->id ?? null)->filter()->all()
@@ -205,10 +215,26 @@ class DatabaseSeeder extends Seeder
             collect($labPermSlugs)->map(fn($s) => $permissionModels[$s]->id ?? null)->filter()->all()
         );
 
+        // Radiology
+        $radPermSlugs = [
+            'radiology.view', 'radiology.update', 'radiology.verify'
+        ];
+        $roleModels[User::ROLE_RADIOLOGY]->permissions()->sync(
+            collect($radPermSlugs)->map(fn($s) => $permissionModels[$s]->id ?? null)->filter()->all()
+        );
+
+        // Cashier
+        $cashierPermSlugs = [
+            'billing.view', 'billing.manage', 'cashier.manage'
+        ];
+        $roleModels[User::ROLE_CASHIER]->permissions()->sync(
+            collect($cashierPermSlugs)->map(fn($s) => $permissionModels[$s]->id ?? null)->filter()->all()
+        );
+
         // Patient
         $patientPermSlugs = [
             'appointments.view', 'appointments.create', 'appointments.cancel',
-            'medical_records.view', 'prescriptions.view', 'laboratory.view', 'billing.view'
+            'medical_records.view', 'prescriptions.view', 'laboratory.view', 'radiology.view', 'billing.view'
         ];
         $roleModels[User::ROLE_PATIENT]->permissions()->sync(
             collect($patientPermSlugs)->map(fn($s) => $permissionModels[$s]->id ?? null)->filter()->all()
@@ -275,6 +301,16 @@ class DatabaseSeeder extends Seeder
                 'queue_prefix' => 'F',
                 'description' => 'Pemeriksaan refraksi, screening glaukoma, katarak, dan penanganan gangguan penglihatan.',
                 'location' => 'Gedung A, Lantai 3, Ruang 305',
+                'consultation_duration' => 20,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Klinik Bedah Umum',
+                'slug' => 'klinik-bedah-umum',
+                'code' => 'BDH',
+                'queue_prefix' => 'G',
+                'description' => 'Pelayanan bedah umum terpadu, konsultasi pra-bedah, perawatan luka, dan tindakan bedah minor & mayor.',
+                'location' => 'Gedung B, Lantai 2, Sayap Timur',
                 'consultation_duration' => 20,
                 'is_active' => true,
             ],
@@ -485,6 +521,24 @@ class DatabaseSeeder extends Seeder
                     ['day' => 6, 'start' => '08:00', 'end' => '12:00', 'duration' => 15, 'quota' => 20],
                 ],
             ],
+            [
+                'username' => 'dr.pudji',
+                'name' => 'Pudji Sri Rasmiati, dr., Sp.B, FINACS, MPH',
+                'email' => 'pudji@neoshospital.com',
+                'phone' => '081299887766',
+                'clinic_code' => 'BDH',
+                'specialization' => 'Spesialis Bedah Umum',
+                'license' => 'SIP-318/SPB/DKI/2021',
+                'education' => 'SpB., MPH',
+                'motto' => 'Mengutamakan ketelitian tindakan, keselamatan pasien, dan pemulihan optimal dengan empati penuh.',
+                'schedule_note' => 'Jadwal sewaktu - waktu berubah. Info lebih lanjut silahkan hubungi bagian Pendaftaran.',
+                'bio' => 'Pudji Sri Rasmiati, dr., Sp.B, FINACS, MPH adalah dokter spesialis bedah umum berpengalaman dengan keahlian bedah laparoskopi invasif minimal, bedah digestif, dan penanganan trauma bedah akut.',
+                'schedules' => [
+                    ['day' => 1, 'start' => '11:00', 'end' => '13:00', 'duration' => 20, 'quota' => 20],
+                    ['day' => 2, 'start' => '11:00', 'end' => '13:00', 'duration' => 20, 'quota' => 20],
+                    ['day' => 4, 'start' => '11:00', 'end' => '13:00', 'duration' => 20, 'quota' => 20],
+                ],
+            ],
         ];
 
         foreach ($doctorsData as $d) {
@@ -502,19 +556,21 @@ class DatabaseSeeder extends Seeder
 
             $clinic = Clinic::where('code', $d['clinic_code'])->first();
 
-            $doc = Doctor::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'clinic_id' => $clinic?->id,
-                    'doctor_number' => Doctor::generateDoctorNumber(),
-                    'full_name' => $d['name'],
-                    'specialization' => $d['specialization'],
-                    'license_number' => $d['license'],
-                    'education' => $d['education'],
-                    'biography' => $d['bio'],
-                    'status' => 'ACTIVE',
-                ]
-            );
+            $doc = Doctor::firstOrNew(['user_id' => $user->id]);
+            if (! $doc->exists) {
+                $doc->doctor_number = Doctor::generateDoctorNumber();
+            }
+            $doc->fill([
+                'clinic_id' => $clinic?->id,
+                'full_name' => $d['name'],
+                'specialization' => $d['specialization'],
+                'license_number' => $d['license'],
+                'education' => $d['education'],
+                'motto' => $d['motto'] ?? 'Memberikan pelayanan medis profesional dengan mengutamakan keselamatan pasien.',
+                'schedule_note' => $d['schedule_note'] ?? 'Jadwal sewaktu - waktu berubah. Info lebih lanjut silahkan hubungi bagian Pendaftaran.',
+                'biography' => $d['bio'],
+                'status' => 'ACTIVE',
+            ])->save();
 
             foreach ($d['schedules'] as $sch) {
                 DoctorSchedule::updateOrCreate(
@@ -630,7 +686,55 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 8. Seed 10 Realistic Patients
+        // 8. Radiology Staff
+        $radUser = User::updateOrCreate(
+            ['username' => 'staff.radiology'],
+            [
+                'name' => 'Riko Pratama, A.Md.Rad',
+                'email' => 'radiology@neoshospital.com',
+                'password' => $defaultPassword,
+                'role' => User::ROLE_RADIOLOGY,
+                'phone' => '081299988805',
+                'email_verified_at' => now(),
+            ]
+        );
+        Staff::updateOrCreate(
+            ['user_id' => $radUser->id],
+            [
+                'staff_number' => 'RAD-0001',
+                'full_name' => 'Riko Pratama, A.Md.Rad',
+                'department' => 'Instalasi Radiologi & Imaging',
+                'position' => 'Radiografer Utama',
+                'phone' => '081299988805',
+                'status' => 'ACTIVE',
+            ]
+        );
+
+        // 9. Cashier Staff
+        $cashierUser = User::updateOrCreate(
+            ['username' => 'staff.cashier'],
+            [
+                'name' => 'Siti Nurhaliza, S.Ak',
+                'email' => 'cashier@neoshospital.com',
+                'password' => $defaultPassword,
+                'role' => User::ROLE_CASHIER,
+                'phone' => '081299988806',
+                'email_verified_at' => now(),
+            ]
+        );
+        Staff::updateOrCreate(
+            ['user_id' => $cashierUser->id],
+            [
+                'staff_number' => 'KAS-0001',
+                'full_name' => 'Siti Nurhaliza, S.Ak',
+                'department' => 'Kasir & Keuangan Operasional',
+                'position' => 'Petugas Kasir Medis',
+                'phone' => '081299988806',
+                'status' => 'ACTIVE',
+            ]
+        );
+
+        // 10. Seed 10 Realistic Patients
         $patientsData = [
             ['patient1', 'Ahmad Fadillah', 'ahmad@example.com', '3171011508890001', '1989-08-15', 'L', 'O', 'Jl. Salemba Raya No. 42, Senen, Jakarta Pusat', '081288810001'],
             ['patient2', 'Dewi Anggraini', 'dewi@example.com', '3171015203920002', '1992-03-12', 'P', 'A', 'Jl. Cempaka Putih Tengah No. 18, Jakarta Pusat', '081288810002'],

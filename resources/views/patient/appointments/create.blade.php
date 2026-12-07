@@ -89,7 +89,39 @@
                 </div>
 
                 <!-- Error / No Schedule Message -->
-                <div x-show="!loadingSlots && slotError" class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs" x-text="slotError"></div>
+                <div x-show="!loadingSlots && slotError" class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs mb-3 flex items-start gap-2.5">
+                    <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <span x-text="slotError"></span>
+                </div>
+
+                <!-- Alternative Dates Recommendation Box -->
+                <div x-show="!loadingSlots && alternativeDates.length > 0" class="mb-4 p-4 rounded-2xl bg-teal-50/70 border border-teal-200 shadow-2xs">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-xs font-bold text-teal-900 uppercase tracking-wider">Rekomendasi Tanggal Praktik Tersedia</h4>
+                            <p class="text-[11px] text-teal-700 mt-0.5">Dokter memiliki kuota yang masih tersedia pada jadwal berikut. Klik tanggal di bawah untuk memilih langsung:</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                                <template x-for="alt in alternativeDates" :key="alt.date">
+                                    <button type="button" @click="selectAlternativeDate(alt.date)" class="flex items-center justify-between p-3 rounded-xl bg-white border border-teal-200 hover:border-teal-500 hover:bg-teal-50 transition-all text-left shadow-2xs group cursor-pointer">
+                                        <div>
+                                            <span class="block text-xs font-bold text-slate-800 group-hover:text-teal-700" x-text="alt.formatted_date"></span>
+                                            <span class="block text-[11px] text-slate-500 font-mono" x-text="alt.time"></span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                                Sisa <span class="ml-1" x-text="alt.quota_remaining"></span>
+                                            </span>
+                                            <span class="block text-[10px] text-teal-600 font-semibold mt-0.5 group-hover:underline">Pilih Tanggal &rarr;</span>
+                                        </div>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Slots Grid -->
                 <div x-show="!loadingSlots && slots.length > 0" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
@@ -196,6 +228,7 @@ function appointmentBooking(config) {
         selectedTime: config.initialTime || '',
         availableDoctors: [],
         slots: [],
+        alternativeDates: [],
         quotaData: null,
         loadingSlots: false,
         slotError: '',
@@ -212,6 +245,7 @@ function appointmentBooking(config) {
         onClinicChange() {
             this.doctorId = '';
             this.slots = [];
+            this.alternativeDates = [];
             this.selectedTime = '';
             this.quotaData = null;
             this.updateDoctors();
@@ -228,9 +262,16 @@ function appointmentBooking(config) {
             }
         },
 
+        selectAlternativeDate(newDate) {
+            this.date = newDate;
+            this.selectedTime = '';
+            this.fetchSlots();
+        },
+
         async fetchSlots() {
             if (!this.clinicId || !this.doctorId || !this.date) {
                 this.slots = [];
+                this.alternativeDates = [];
                 this.quotaData = null;
                 return;
             }
@@ -238,6 +279,7 @@ function appointmentBooking(config) {
             this.loadingSlots = true;
             this.slotError = '';
             this.slots = [];
+            this.alternativeDates = [];
             this.quotaData = null;
             this.selectedTime = '';
 
@@ -256,8 +298,13 @@ function appointmentBooking(config) {
                         quota_remaining: data.quota_remaining,
                         quota_reached: data.quota_reached
                     };
+                    this.alternativeDates = data.alternative_dates || [];
+                    if (data.quota_reached) {
+                        this.slotError = 'Mohon maaf, kuota pendaftaran dokter pada tanggal ini telah penuh. Silakan pilih tanggal rekomendasi berikut:';
+                    }
                 } else {
                     this.slotError = data.message || 'Tidak ada slot waktu tersedia pada tanggal tersebut.';
+                    this.alternativeDates = data.alternative_dates || [];
                 }
             } catch (err) {
                 this.slotError = 'Terjadi kesalahan saat memuat jadwal dokter. Silakan coba kembali.';

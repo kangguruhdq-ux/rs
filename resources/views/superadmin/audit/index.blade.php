@@ -11,7 +11,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Catatan audit log permanen (append-only) untuk seluruh mutasi data sensitif, rekam medis, keuangan, dan otorisasi pengguna.</p>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('superadmin.audit.export', request()->all()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-colors shadow-2xs">
+            <a href="{{ route(request()->routeIs('admin.*') ? 'admin.audit.export' : 'superadmin.audit.export', request()->all()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-colors shadow-2xs">
                 <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 Export CSV
             </a>
@@ -31,7 +31,7 @@
 
     <!-- Filter Bar -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-        <form method="GET" action="{{ route('superadmin.audit.index') }}" class="flex flex-wrap items-center gap-3">
+        <form method="GET" action="{{ url()->current() }}" class="flex flex-wrap items-center gap-3">
             <div class="flex-1 min-w-56">
                 <input type="text" name="action" value="{{ request('action') }}" placeholder="Cari tipe aksi (cth: LOGIN, USER_UPDATED, DISPENSE)..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 outline-hidden font-mono">
             </div>
@@ -39,7 +39,7 @@
                 Filter
             </button>
             @if(request('action'))
-                <a href="{{ route('superadmin.audit.index') }}" class="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold text-xs rounded-xl transition-colors">
+                <a href="{{ url()->current() }}" class="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold text-xs rounded-xl transition-colors">
                     Reset
                 </a>
             @endif
@@ -138,7 +138,7 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('superadmin.audit.clear') }}" class="space-y-4">
+            <form method="POST" action="{{ route(request()->routeIs('admin.*') ? 'admin.audit.clear' : 'superadmin.audit.clear') }}" class="space-y-4">
                 @csrf
                 <div class="space-y-2">
                     <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">

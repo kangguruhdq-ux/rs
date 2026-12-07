@@ -33,4 +33,9 @@ class Bed extends Model
     {
         return $this->status === self::STATUS_AVAILABLE;
     }
+
+    public function getDailyRateAttribute(): float
+    {
+        return (float) ($this->room?->price_per_day ?? 0);
+    }
 }

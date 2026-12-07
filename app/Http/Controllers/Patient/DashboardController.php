@@ -3,16 +3,21 @@
 namespace App\Http\Controllers\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admission;
 use App\Models\Appointment;
 use App\Models\Invoice;
 use App\Models\LabOrder;
 use App\Models\MedicalRecord;
 use App\Models\Prescription;
+use App\Models\Surgery;
+use App\Services\PatientTimelineService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(protected PatientTimelineService $timelineService) {}
+
     public function index(): View
     {
         $patient = Auth::user()->patient;
@@ -34,6 +39,26 @@ class DashboardController extends Controller
             ->where('appointment_date', date('Y-m-d'))
             ->whereIn('status', [Appointment::STATUS_CONFIRMED, Appointment::STATUS_CHECKED_IN, Appointment::STATUS_IN_CONSULTATION])
             ->with(['doctor', 'clinic', 'queue'])
+            ->first();
+
+        // Inpatient Active Stay
+        $activeAdmission = Admission::where('patient_id', $patient->id)
+            ->where('status', Admission::STATUS_ACTIVE)
+            ->with(['doctor.user', 'bed.room.ward', 'doctorVisits.doctor.user'])
+            ->first();
+
+        // Active or Scheduled Surgery
+        $activeSurgery = Surgery::where('patient_id', $patient->id)
+            ->whereIn('status', [
+                Surgery::STATUS_REQUESTED,
+                Surgery::STATUS_PRE_OP,
+                Surgery::STATUS_SCHEDULED,
+                Surgery::STATUS_READY,
+                Surgery::STATUS_IN_PROGRESS,
+                Surgery::STATUS_RECOVERY,
+            ])
+            ->with(['doctor.user', 'operatingRoom', 'preop', 'consent'])
+            ->latest('proposed_date')
             ->first();
 
         $recentRecords = MedicalRecord::where('patient_id', $patient->id)
@@ -59,14 +84,19 @@ class DashboardController extends Controller
             ->take(3)
             ->get();
 
+        $timelinePreview = $this->timelineService->getTimeline($patient)->take(5);
+
         return view('patient.dashboard', compact(
             'patient',
             'upcomingAppointments',
             'activeQueue',
+            'activeAdmission',
+            'activeSurgery',
             'recentRecords',
             'unpaidInvoices',
             'recentPrescriptions',
-            'recentLabOrders'
+            'recentLabOrders',
+            'timelinePreview'
         ));
     }
 }

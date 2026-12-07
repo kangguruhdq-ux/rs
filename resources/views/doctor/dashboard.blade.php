@@ -38,6 +38,46 @@
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Kapasitas Kuota</span>
                     <span class="text-sm font-bold font-mono text-teal-700">{{ $todaySchedule->quota }} Pasien</span>
                 </div>
+                <div class="border-l border-slate-200 pl-4" x-data="{ openQuotaModal: false }">
+                    <button type="button" @click="openQuotaModal = true" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        <span>Tambah Kuota</span>
+                    </button>
+
+                    <!-- Modal Tambah Kuota Dokter -->
+                    <div x-show="openQuotaModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs" style="display: none;">
+                        <div @click.away="openQuotaModal = false" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 text-left">
+                            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                                <h3 class="text-sm font-bold text-slate-900">ACC Tambah Kuota Poliklinik</h3>
+                                <button type="button" @click="openQuotaModal = false" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-4">Tambahkan kapasitas kuota pasien untuk sesi praktik hari ini. Kuota saat ini: <strong class="text-slate-800">{{ $todaySchedule->quota }} pasien</strong>.</p>
+                            <form method="POST" action="{{ route('doctor.schedules.increase-quota', $todaySchedule) }}" class="space-y-3">
+                                @csrf
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Jumlah Tambahan Pasien</label>
+                                    <div class="grid grid-cols-4 gap-2 mb-2">
+                                        <button type="button" @click="$refs.addQuotaInput.value = 1" class="py-1.5 px-2 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-xs font-bold text-slate-700 text-center cursor-pointer">+1</button>
+                                        <button type="button" @click="$refs.addQuotaInput.value = 2" class="py-1.5 px-2 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-xs font-bold text-slate-700 text-center cursor-pointer">+2</button>
+                                        <button type="button" @click="$refs.addQuotaInput.value = 5" class="py-1.5 px-2 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-xs font-bold text-slate-700 text-center cursor-pointer">+5</button>
+                                        <button type="button" @click="$refs.addQuotaInput.value = 10" class="py-1.5 px-2 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-xs font-bold text-slate-700 text-center cursor-pointer">+10</button>
+                                    </div>
+                                    <input type="number" x-ref="addQuotaInput" name="additional_quota" min="1" max="50" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:ring-2 focus:ring-teal-500 outline-hidden">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Catatan Persetujuan (Opsional)</label>
+                                    <input type="text" name="notes" placeholder="Contoh: ACC penambahan pasien cito/walkin" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 outline-hidden">
+                                </div>
+                                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                                    <button type="button" @click="openQuotaModal = false" class="px-3.5 py-2 border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+                                    <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer">Simpan & Tambah Kuota</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             @else
                 <div class="text-xs text-slate-500">
                     <span class="font-semibold block text-slate-700">Tidak ada jadwal praktik poliklinik hari ini.</span>
@@ -46,6 +86,77 @@
             @endif
         </div>
     </div>
+
+    <!-- Pending Quota Requests Banner (ACC Permohonan Loket) -->
+    @if(isset($pendingQuotaRequests) && $pendingQuotaRequests->isNotEmpty())
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-3 w-3 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                    </span>
+                    <h3 class="text-sm font-bold text-amber-900">Permohonan Penambahan Kuota Poliklinik (Menunggu ACC Dokter)</h3>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                    {{ $pendingQuotaRequests->count() }} Permohonan
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach($pendingQuotaRequests as $pReq)
+                    <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-2xs space-y-3" x-data="{ showReject: false }">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-slate-900">
+                                    {{ $pReq->clinic->name ?? 'Poliklinik' }} &bull; Tambahan <span class="text-teal-700 font-black">+{{ $pReq->additional_quota }} Pasien</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">
+                                    Pemohon: <strong class="text-slate-700">{{ $pReq->requester->name ?? 'Staf Loket' }}</strong> &bull; {{ $pReq->created_at->format('d/m/Y H:i') }}
+                                </div>
+                            </div>
+                            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                                Kuota: {{ $pReq->old_quota }} &rarr; {{ $pReq->new_quota }}
+                            </span>
+                        </div>
+
+                        <div class="p-2.5 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-100">
+                            <span class="font-semibold text-slate-500 block text-[10px] uppercase">Alasan Kebutuhan:</span>
+                            {{ $pReq->reason }}
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                            <!-- Approve Form -->
+                            <form method="POST" action="{{ route('doctor.quota-requests.approve', $pReq) }}" class="inline">
+                                @csrf
+                                <button type="submit" onclick="return confirm('Apakah Anda yakin menyetujui (ACC) penambahan kuota +{{ $pReq->additional_quota }} pasien ini?')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    ACC Setujui Kuota
+                                </button>
+                            </form>
+
+                            <!-- Reject Toggle -->
+                            <button type="button" @click="showReject = !showReject" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 font-semibold text-xs transition-colors cursor-pointer">
+                                Tolak...
+                            </button>
+                        </div>
+
+                        <!-- Reject Reason Form -->
+                        <div x-show="showReject" style="display: none;" class="pt-2 border-t border-red-100">
+                            <form method="POST" action="{{ route('doctor.quota-requests.reject', $pReq) }}" class="space-y-2">
+                                @csrf
+                                <input type="text" name="rejection_reason" placeholder="Alasan penolakan (misal: waktu praktik terbatas)..." required class="w-full px-2.5 py-1.5 rounded-lg border border-red-200 text-xs focus:ring-1 focus:ring-red-400 outline-hidden">
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" @click="showReject = false" class="px-2 py-1 text-slate-500 text-xs">Batal</button>
+                                    <button type="submit" class="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-2xs">Kirim Penolakan</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <!-- Active Serving Patient Banner -->
     @if($currentServing)
